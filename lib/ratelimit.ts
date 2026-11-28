@@ -120,11 +120,15 @@ export async function rateLimit(name: LimiterName, identifier: string) {
 }
 
 /**
- * Best-effort client IP. On Vercel `x-forwarded-for` is set by the platform
- * (the first entry is the client). Falls back to a constant so a missing
- * header shares one bucket instead of bypassing the limit.
+ * Best-effort client IP. Prefer the host's own trusted header (Netlify sets
+ * `x-nf-client-connection-ip`, which a client can't forge); on Vercel
+ * `x-forwarded-for` is set by the platform (the first entry is the client).
+ * Falls back to a constant so a missing header shares one bucket instead of
+ * bypassing the limit.
  */
 export function clientIp(headers: Headers): string {
+  const netlify = headers.get("x-nf-client-connection-ip")?.trim();
+  if (netlify) return netlify;
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim();
