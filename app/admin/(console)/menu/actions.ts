@@ -422,3 +422,67 @@ export async function deleteMenuImage(input: { id: string; menu_item_id: string 
     },
   );
 }
+
+// ─── Ingredients per portion, for the cook list roll-up (Group 3d) ─────────
+const UNITS = ["g", "kg", "ml", "l", "oz", "lb", "each", "cup", "tbsp", "tsp"] as const;
+const recipeSchema = z.object({
+  menuItemId: uuid,
+  rows: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, "Name the ingredient.").max(80),
+        unit: z.enum(UNITS),
+        quantity: z.coerce.number().positive("Enter an amount above 0.").max(99_999),
+      }),
+    )
+    .max(60),
+});
+
+export async function saveMenuItemIngredients(input: z.input<typeof recipeSchema>) {
+  return adminAction(
+    { roles: OWNER, action: "menu_item.ingredients_saved", schema: recipeSchema, input },
+    async ({ menuItemId, rows }, { supabase }) => {
+      // One row per ingredient + unit; the same ingredient twice is summed.
+      const merged = new Map<string, { name: string; unit: string; quantity: number }>();
+      for (const r of rows) {
+        const key = `${r.name.toLowerCase()}|${r.unit}`;
+        const prev = merged.get(key);
+        merged.set(key, { name: prev?.name ?? r.name, unit: r.unit, quantity: (prev?.quantity ?? 0) + r.quantity });
+      }
+      const wanted = [...merged.values()];
+      // Reuse an existing ingredient (same name, any case, same unit) or create it.
+      const { data: existing } = await supabase.from("ingredients").select("id, name, unit");
+      const idFor = new Map(
+        (existing ?? []).map((i) => [`${(i.name as string).toLowerCase()}|${i.unit}`, i.id as string]),
+      );
+      const missing = wanted.filter((w) => !idFor.has(`${w.name.toLowerCase()}|${w.unit}`));
+      if (missing.length) {
+        const created = check(
+          await supabase
+            .from("ingredients")
+            .insert(missing.map((m) => ({ name: m.name, unit: m.unit })))
+            .select("id, name, unit"),
+        ) as { id: string; name: string; unit: string }[];
+        for (const c of created) idFor.set(`${c.name.toLowerCase()}|${c.unit}`, c.id);
+      }
+      check(await supabase.from("menu_item_ingredients").delete().eq("menu_item_id", menuItemId));
+      if (wanted.length) {
+        check(
+          await supabase.from("menu_item_ingredients").insert(
+            wanted.map((w) => ({
+              menu_item_id: menuItemId,
+              ingredient_id: idFor.get(`${w.name.toLowerCase()}|${w.unit}`)!,
+              quantity: w.quantity,
+            })),
+          ),
+        );
+      }
+      revalidatePath(`/admin/menu/${menuItemId}`);
+      revalidatePath("/admin/kitchen");
+      return {
+        auditEntity: { type: "menu_item", id: menuItemId },
+        result: { ok: true, message: wanted.length ? "Ingredients saved." : "Ingredients cleared." },
+      };
+    },
+  );
+}

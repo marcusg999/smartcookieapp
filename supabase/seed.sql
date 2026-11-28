@@ -263,3 +263,25 @@ update public.site_settings set contact_email = 'hello@smartcookie.test', contac
   social_links = '{"instagram":"https://www.instagram.com/smartcookielosangeles"}';
 
 insert into public.pilot_invites (code, email) values ('PILOT-FAMILY-01', null), ('PILOT-SCHOOL-01', 'school@smartcookie.test');
+
+-- Group 3d demo: ingredients per portion for a few meals (cook list roll-up).
+insert into public.ingredients (name, unit) values
+  ('Elbow pasta', 'g'), ('Sharp cheddar', 'g'), ('Milk', 'ml'), ('Butternut squash', 'g'),
+  ('Broccoli', 'g'), ('Brown rice', 'g'), ('Chicken thigh', 'g'), ('Edamame', 'g'),
+  ('Whole-wheat tortilla', 'each'), ('Black beans', 'g'), ('Corn', 'g')
+on conflict do nothing;
+insert into public.menu_item_ingredients (menu_item_id, ingredient_id, quantity)
+select m.id, i.id, v.qty
+from (values
+  ('baked-mac-and-cheese', 'Elbow pasta', 'g', 80), ('baked-mac-and-cheese', 'Sharp cheddar', 'g', 40),
+  ('baked-mac-and-cheese', 'Milk', 'ml', 60), ('baked-mac-and-cheese', 'Butternut squash', 'g', 50),
+  ('broccoli-cheddar-bake', 'Broccoli', 'g', 90), ('broccoli-cheddar-bake', 'Sharp cheddar', 'g', 35),
+  ('broccoli-cheddar-bake', 'Milk', 'ml', 40),
+  ('teriyaki-chicken-rice', 'Brown rice', 'g', 70), ('teriyaki-chicken-rice', 'Chicken thigh', 'g', 90),
+  ('teriyaki-chicken-rice', 'Edamame', 'g', 30),
+  ('black-bean-quesadilla', 'Whole-wheat tortilla', 'each', 1), ('black-bean-quesadilla', 'Black beans', 'g', 60),
+  ('black-bean-quesadilla', 'Corn', 'g', 30), ('black-bean-quesadilla', 'Sharp cheddar', 'g', 25)
+) as v(slug, ing, unit, qty)
+join public.menu_items m on m.slug = v.slug
+join public.ingredients i on lower(i.name) = lower(v.ing) and i.unit = v.unit
+on conflict do nothing;
