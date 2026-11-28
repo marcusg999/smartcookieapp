@@ -303,6 +303,7 @@ test("owner allows a late order for one family; that family can open the closed 
 });
 
 test("the owner adds an ingredient to a meal and the cook list totals it for the week", async ({ page }) => {
+  test.slow(); // signing in waits for a fresh authenticator code
   const fam = await familyWithOrder({ first: `Ing${randomUUID().slice(0, 4)}`, mealSlug: "black-bean-quesadilla" });
   const { data: meal } = await admin.from("menu_items").select("id").eq("slug", "black-bean-quesadilla").single();
   await signInStaff(page, "owner");
