@@ -10,15 +10,17 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 
 import { FieldError, FormMessage } from "./form-message";
 import { PasswordStrengthMeter } from "./password-strength-meter";
+import { useAuthCopy } from "./auth-copy";
 
-export function NewPasswordForm({ submitLabel = "Save new password" }: { submitLabel?: string }) {
+export function NewPasswordForm({ submitLabel }: { submitLabel?: string }) {
+  const t = useAuthCopy();
   const [password, setPassword] = useState("");
   const [state, action, pending] = useActionState(updatePassword, null);
   const errors = state && !state.ok ? state.fieldErrors : undefined;
   return (
     <form action={action} className="space-y-4" noValidate>
       <div className="space-y-2">
-        <Label htmlFor="new-password">New password</Label>
+        <Label htmlFor="new-password">{t("new_password")}</Label>
         <Input
           id="new-password"
           name="password"
@@ -35,7 +37,7 @@ export function NewPasswordForm({ submitLabel = "Save new password" }: { submitL
         <FieldError id="new-password-error" message={errors?.password} />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="confirm-password">Confirm new password</Label>
+        <Label htmlFor="confirm-password">{t("confirm_password")}</Label>
         <Input
           id="confirm-password"
           name="confirm"
@@ -49,7 +51,7 @@ export function NewPasswordForm({ submitLabel = "Save new password" }: { submitL
       </div>
       <FormMessage state={state} />
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : submitLabel}
+        {pending ? t("saving") : (submitLabel ?? t("save_password"))}
       </Button>
     </form>
   );

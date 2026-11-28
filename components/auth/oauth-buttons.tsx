@@ -6,6 +6,7 @@ import { signInWithOAuth } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
 
 import { FormMessage } from "./form-message";
+import { useAuthCopy } from "./auth-copy";
 
 function GoogleIcon() {
   return (
@@ -34,13 +35,15 @@ export function OAuthButtons({
   next,
   accountType,
   organizationName,
-  label = "Continue",
+  label,
 }: {
   next?: string;
   accountType?: "parent" | "school";
   organizationName?: string;
   label?: string;
 }) {
+  const t = useAuthCopy();
+  const verb = label ?? t("continue");
   const [state, action, pending] = useActionState(signInWithOAuth, null);
   return (
     <form action={action} className="space-y-2">
@@ -50,11 +53,11 @@ export function OAuthButtons({
       <div className="grid gap-2 sm:grid-cols-2">
         <Button type="submit" name="provider" value="google" variant="outline" disabled={pending}>
           <GoogleIcon />
-          {label} with Google
+          {t("with_google", { verb })}
         </Button>
         <Button type="submit" name="provider" value="apple" variant="outline" disabled={pending}>
           <AppleIcon />
-          {label} with Apple
+          {t("with_apple", { verb })}
         </Button>
       </div>
       <FormMessage state={state} />

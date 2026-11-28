@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { fail, type ActionResult } from "@/lib/auth/action-result";
 import { audit } from "@/lib/auth/audit";
-import { getUser } from "@/lib/auth/guards";
+import { getUser, hasRecentReauth } from "@/lib/auth/guards";
 import { clearFailures, isLockedOut, recordFailure } from "@/lib/auth/lockout";
 import { createClient } from "@/lib/supabase/server";
 
@@ -93,6 +93,9 @@ export async function generateRecoveryCodes(): Promise<ActionResult<{ codes: str
   if (!user || user.aal !== "aal2") return fail("step_up_required", "Verify your authenticator first.");
   const supabase = await createClient();
   const status = await supabase.auth.mfa.recoveryCodes.getStatus();
+  // Replacing existing codes voids the old ones: ask for a fresh code first
+  // (right after enrolling, the user has just verified one).
+  if (status.data && !hasRecentReauth(user)) return fail("step_up_required", "Enter a code from your app first.");
   const result = status.data
     ? await supabase.auth.mfa.recoveryCodes.regenerate()
     : await supabase.auth.mfa.recoveryCodes.generate({ friendlyName: "Recovery codes" });

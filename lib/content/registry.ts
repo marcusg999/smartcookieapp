@@ -4,6 +4,7 @@
  * (seeded in supabase/bootstrap.sql, edited in /admin/content); this registry only
  * describes each key so the admin can group and label them.
  */
+import { AUTH_CONTENT_GROUPS } from "./auth-registry.ts";
 import { EMAIL_CONTENT_GROUPS } from "./email-registry.ts";
 import { PILOT_CONTENT_GROUPS } from "./pilot-registry.ts";
 import { SCHOOL_CONTENT_GROUPS } from "./school-registry.ts";
@@ -870,6 +871,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
   ...SCHOOL_CONTENT_GROUPS,
   ...EMAIL_CONTENT_GROUPS,
   ...PILOT_CONTENT_GROUPS,
+  ...AUTH_CONTENT_GROUPS,
 ];
 
 export const CONTENT_KEYS: string[] = CONTENT_GROUPS.flatMap((g) => g.items.map((i) => i.key));

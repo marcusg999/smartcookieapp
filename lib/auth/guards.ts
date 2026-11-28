@@ -52,10 +52,23 @@ export const getUser = cache(async (): Promise<AuthUser | null> => {
   };
 });
 
-/** For pages: redirect signed-out users to sign-in. */
+/**
+ * True for an account created in pilot mode without a valid invite code
+ * (Google, Apple or a link sign-up): no role or household until a code is
+ * redeemed at /pilot-code (group 2e).
+ */
+export const isPilotPending = cache(async (user: AuthUser): Promise<boolean> => {
+  if (user.roles.length) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("pilot_pending").eq("id", user.id).maybeSingle();
+  return Boolean(data?.pilot_pending);
+});
+
+/** For pages: redirect signed-out users to sign-in, and invite-pending accounts to /pilot-code. */
 export async function requireUser(next?: string): Promise<AuthUser> {
   const user = await getUser();
   if (!user) redirect(next ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in");
+  if (await isPilotPending(user)) redirect("/pilot-code");
   return user;
 }
 
@@ -173,6 +186,7 @@ async function noteOwnerDevice(userId: string) {
 export async function postSignInDestination(next: string | null | undefined): Promise<string> {
   const user = await getUser();
   if (!user) return "/sign-in";
+  if (await isPilotPending(user)) return "/pilot-code";
   if (user.roles.includes("owner")) await noteOwnerDevice(user.id);
   if (isStaff(user.roles) && user.aal !== "aal2") {
     const supabase = await createClient();

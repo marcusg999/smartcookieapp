@@ -2,6 +2,7 @@ import { signOutEverywhere } from "@/app/(family)/account/actions";
 import { IdentityManager } from "@/components/account/identity-manager";
 import { PasskeyManager } from "@/components/account/passkey-manager";
 import { TotpSettings } from "@/components/account/totp-settings";
+import { AuthCopyProvider } from "@/components/auth/auth-copy";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -94,7 +95,9 @@ export default async function AccountSecurityPage() {
           <CardDescription>{c.text("security.password_body")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <NewPasswordForm submitLabel={c.text("security.password_button")} />
+          <AuthCopyProvider copy={c.group("auth.")}>
+            <NewPasswordForm submitLabel={c.text("security.password_button")} />
+          </AuthCopyProvider>
         </CardContent>
       </Card>
 

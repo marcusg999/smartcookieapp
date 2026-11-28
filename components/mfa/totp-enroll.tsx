@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Download, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 
@@ -8,6 +8,7 @@ import { generateRecoveryCodes, startTotpEnrollment, verifyTotp } from "@/app/ad
 import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 
+import { RecoveryCodesList } from "./recovery-codes";
 import { TotpCodeField } from "./totp-code-field";
 
 type Enrollment = { factorId: string; qrCode: string; secret: string };
@@ -53,46 +54,7 @@ export function TotpEnroll({ doneHref }: { doneHref: string }) {
           Two-factor authentication is on.
         </p>
         {codes ? (
-          <div className="space-y-3">
-            <p className="text-sm">
-              Save these backup codes somewhere safe. Each works once if you lose your phone. You won&apos;t see them
-              again.
-            </p>
-            <ul
-              className="grid grid-cols-2 gap-2 rounded-md border bg-muted p-3 font-mono text-sm"
-              aria-label="Backup codes"
-            >
-              {codes.map((code) => (
-                <li key={code}>{code}</li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => navigator.clipboard.writeText(codes.join("\n"))}
-              >
-                <Copy aria-hidden="true" /> Copy
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const url = URL.createObjectURL(new Blob([codes.join("\n")], { type: "text/plain" }));
-                  const a = Object.assign(document.createElement("a"), {
-                    href: url,
-                    download: "smart-cookie-backup-codes.txt",
-                  });
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-              >
-                <Download aria-hidden="true" /> Download
-              </Button>
-            </div>
-          </div>
+          <RecoveryCodesList codes={codes} />
         ) : codesError ? (
           <p className="text-sm text-muted-foreground">{codesError}</p>
         ) : (
