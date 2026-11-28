@@ -10,12 +10,16 @@ type SentryInitOptions = NonNullable<Parameters<typeof Sentry.init>[0]>;
  * bodies and identifying headers, and every event and breadcrumb is passed
  * through `scrubEvent` / `scrubBreadcrumb` / `scrubSpan` as a final filter.
  */
+/** Off in tests and with the placeholder DSN from .env.example (e.g. the staging demo). */
+export function sentryEnabled(dsn: string | undefined): boolean {
+  return Boolean(dsn) && !dsn?.includes("examplePublicKey@") && process.env.NODE_ENV !== "test";
+}
+
 export function sentryOptions(dsn: string | undefined, environment: string | undefined): SentryInitOptions {
   return {
     dsn,
     environment,
-    // Off in tests and with the placeholder DSN from .env.example.
-    enabled: Boolean(dsn) && !dsn?.includes("examplePublicKey@") && process.env.NODE_ENV !== "test",
+    enabled: sentryEnabled(dsn),
     tracesSampleRate: environment === "production" ? 0.1 : 1.0,
     dataCollection: {
       userInfo: false,
