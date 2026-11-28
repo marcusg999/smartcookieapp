@@ -6,16 +6,19 @@ import { useState, useTransition } from "react";
 import { generateRecoveryCodes } from "@/app/admin/mfa/actions";
 import { Button } from "@/components/ui/button";
 
+import { useAuthCopy } from "../auth/auth-copy";
 import { TotpChallenge } from "./totp-challenge";
 
 /** Backup codes shown once, with copy and download. */
 export function RecoveryCodesList({ codes }: { codes: string[] }) {
+  const t = useAuthCopy();
   return (
     <div className="space-y-3">
-      <p className="text-sm">
-        Save these backup codes somewhere safe. Each works once if you lose your phone. You won&apos;t see them again.
-      </p>
-      <ul className="grid grid-cols-2 gap-2 rounded-md border bg-muted p-3 font-mono text-sm" aria-label="Backup codes">
+      <p className="text-sm">{t("mfa_codes_intro")}</p>
+      <ul
+        className="grid grid-cols-2 gap-2 rounded-md border bg-muted p-3 font-mono text-sm"
+        aria-label={t("mfa_codes_label")}
+      >
         {codes.map((code) => (
           <li key={code}>{code}</li>
         ))}
@@ -27,7 +30,7 @@ export function RecoveryCodesList({ codes }: { codes: string[] }) {
           size="sm"
           onClick={() => navigator.clipboard.writeText(codes.join("\n"))}
         >
-          <Copy aria-hidden="true" /> Copy
+          <Copy aria-hidden="true" /> {t("mfa_copy")}
         </Button>
         <Button
           type="button"
@@ -43,7 +46,7 @@ export function RecoveryCodesList({ codes }: { codes: string[] }) {
             URL.revokeObjectURL(url);
           }}
         >
-          <Download aria-hidden="true" /> Download
+          <Download aria-hidden="true" /> {t("mfa_download")}
         </Button>
       </div>
     </div>
@@ -55,6 +58,7 @@ export function RecoveryCodesList({ codes }: { codes: string[] }) {
  * Needs a fresh authenticator code first, like other sensitive changes.
  */
 export function NewBackupCodes({ factorId }: { factorId: string }) {
+  const t = useAuthCopy();
   const [codes, setCodes] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [needsCode, setNeedsCode] = useState(false);
@@ -78,23 +82,21 @@ export function NewBackupCodes({ factorId }: { factorId: string }) {
   if (needsCode) {
     return (
       <div className="space-y-2">
-        <p className="text-sm">Enter a code from your authenticator app to create new backup codes.</p>
+        <p className="text-sm">{t("mfa_new_codes_prompt")}</p>
         <TotpChallenge factorId={factorId} purpose="step_up" onVerified={generate} />
       </div>
     );
   }
   return (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">
-        Lost your backup codes, or used most of them? Create a new set. Your old codes will stop working.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("mfa_new_codes_body")}</p>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
       <Button type="button" variant="outline" onClick={generate} disabled={pending}>
-        Generate new backup codes
+        {t("mfa_new_codes_button")}
       </Button>
     </div>
   );

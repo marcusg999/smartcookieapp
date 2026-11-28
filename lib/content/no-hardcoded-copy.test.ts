@@ -15,6 +15,8 @@ const ROOTS = [
   "app/(school)",
   "app/(auth)",
   "components/auth",
+  "components/mfa",
+  "app/admin/mfa",
   "components/family",
   "components/marketing",
   "components/school",

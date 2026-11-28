@@ -1,12 +1,14 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { useAuthCopy } from "../auth/auth-copy";
 import { FieldError } from "../auth/form-message";
 
 export function TotpCodeField({ error, autoFocus = true }: { error?: string; autoFocus?: boolean }) {
+  const t = useAuthCopy();
   return (
     <div className="space-y-2">
-      <Label htmlFor="totp-code">6-digit code</Label>
+      <Label htmlFor="totp-code">{t("mfa_code_label")}</Label>
       <Input
         id="totp-code"
         name="code"

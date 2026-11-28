@@ -60,87 +60,90 @@ export default async function AccountSecurityPage() {
   const totp = factors?.totp.find((f) => f.status === "verified") ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      <h1 className="text-4xl leading-[0.95] font-black md:text-5xl">{c.text("security.title")}</h1>
+    // Password and authenticator forms read their wording from auth.* content.
+    <AuthCopyProvider copy={c.group("auth.")}>
+      <div className="mx-auto w-full max-w-3xl space-y-6">
+        <h1 className="text-4xl leading-[0.95] font-black md:text-5xl">{c.text("security.title")}</h1>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{c.text("security.methods_title")}</h2>
-          </CardTitle>
-          <CardDescription>{c.text("security.methods_body")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <IdentityManager connected={(identities?.identities ?? []).map((i) => i.provider)} email={user.email} />
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>{c.text("security.methods_title")}</h2>
+            </CardTitle>
+            <CardDescription>{c.text("security.methods_body")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <IdentityManager connected={(identities?.identities ?? []).map((i) => i.provider)} email={user.email} />
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{c.text("security.passkeys_title")}</h2>
-          </CardTitle>
-          <CardDescription>{c.text("security.passkeys_body")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PasskeyManager initial={passkeys ?? []} />
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>{c.text("security.passkeys_title")}</h2>
+            </CardTitle>
+            <CardDescription>{c.text("security.passkeys_body")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PasskeyManager initial={passkeys ?? []} />
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{c.text("security.password_title")}</h2>
-          </CardTitle>
-          <CardDescription>{c.text("security.password_body")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AuthCopyProvider copy={c.group("auth.")}>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>{c.text("security.password_title")}</h2>
+            </CardTitle>
+            <CardDescription>{c.text("security.password_body")}</CardDescription>
+          </CardHeader>
+          <CardContent>
             <NewPasswordForm submitLabel={c.text("security.password_button")} />
-          </AuthCopyProvider>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{c.text("security.mfa_title")}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <TotpSettings factorId={totp?.id ?? null} aal={user.aal} />
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>{c.text("security.mfa_title")}</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <TotpSettings factorId={totp?.id ?? null} aal={user.aal} />
+          </CardContent>
+        </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>{c.text("security.sessions_title")}</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <ul className="divide-y rounded-md border text-sm">
-            {((sessions ?? []) as SessionRow[]).map((s) => (
-              <li key={s.id} className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:justify-between">
-                <span>
-                  {describeAgent(s.user_agent, c.text("security.unknown_device"))}
-                  {s.is_current ? (
-                    <span className="font-bold text-ink"> · {c.text("security.this_device")}</span>
-                  ) : null}
-                </span>
-                <span className="text-muted-foreground">
-                  {c.text("security.active", { date: new Date(s.updated_at ?? s.created_at).toLocaleString("en-US") })}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <form action={signOutEverywhere}>
-            <Button type="submit" variant="outline">
-              {c.text("security.sign_out_everywhere")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <h2>{c.text("security.sessions_title")}</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ul className="divide-y rounded-md border text-sm">
+              {((sessions ?? []) as SessionRow[]).map((s) => (
+                <li key={s.id} className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:justify-between">
+                  <span>
+                    {describeAgent(s.user_agent, c.text("security.unknown_device"))}
+                    {s.is_current ? (
+                      <span className="font-bold text-ink"> · {c.text("security.this_device")}</span>
+                    ) : null}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {c.text("security.active", {
+                      date: new Date(s.updated_at ?? s.created_at).toLocaleString("en-US"),
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <form action={signOutEverywhere}>
+              <Button type="submit" variant="outline">
+                {c.text("security.sign_out_everywhere")}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </AuthCopyProvider>
   );
 }
