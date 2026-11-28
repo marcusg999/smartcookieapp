@@ -260,6 +260,6 @@ insert into public.testimonials (quote, attribution, is_published, sort_order) v
 -- every environment has them.
 
 update public.site_settings set contact_email = 'hello@smartcookie.test', contact_phone = '(626) 555-0100',
-  social_links = '{"instagram":"https://instagram.com/smartcookie"}';
+  social_links = '{"instagram":"https://www.instagram.com/smartcookielosangeles"}';
 
 insert into public.pilot_invites (code, email) values ('PILOT-FAMILY-01', null), ('PILOT-SCHOOL-01', 'school@smartcookie.test');

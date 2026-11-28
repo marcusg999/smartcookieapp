@@ -909,3 +909,9 @@ insert into public.faqs (question, answer_rich, category, sort_order, is_publish
   ('Do you deliver to schools?', '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Yes. Partner schools get drop-off and monthly invoicing."}]}]}', 'Schools', 4, true);
   end if;
 end $faqs$;
+
+-- Smart Cookie's Instagram (footer). Only fills it in if none is set, so an
+-- owner's later edit in Admin → Settings is never overwritten.
+update public.site_settings
+  set social_links = coalesce(social_links, '{}'::jsonb) || '{"instagram": "https://www.instagram.com/smartcookielosangeles"}'::jsonb
+  where id and coalesce(social_links ->> 'instagram', '') = '';
