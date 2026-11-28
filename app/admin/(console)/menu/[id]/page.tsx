@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { requireStaffAAL2 } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 
+import { IngredientsEditor } from "./ingredients-editor";
 import { MenuItemEditor, type EditorItem } from "./menu-item-editor";
 
 export const metadata = { title: "Edit meal" };
@@ -14,7 +15,7 @@ export default async function MenuItemPage({ params }: PageProps<"/admin/menu/[i
   const supabase = await createClient();
   const isNew = id === "new";
 
-  const [itemRes, imagesRes, categories, badges, allergens, history] = await Promise.all([
+  const [itemRes, imagesRes, categories, badges, allergens, history, recipe, known] = await Promise.all([
     isNew
       ? Promise.resolve({ data: null })
       : supabase
@@ -40,6 +41,10 @@ export default async function MenuItemPage({ params }: PageProps<"/admin/menu/[i
           .eq("menu_item_id", id)
           .order("active_from", { ascending: false })
           .limit(5),
+    isNew
+      ? Promise.resolve({ data: [] })
+      : supabase.from("menu_item_ingredients").select("quantity, ingredients ( name, unit )").eq("menu_item_id", id),
+    supabase.from("ingredients").select("name").is("archived_at", null).order("name"),
   ]);
   if (!isNew && !itemRes.data) notFound();
   const raw = itemRes.data as
@@ -114,6 +119,20 @@ export default async function MenuItemPage({ params }: PageProps<"/admin/menu/[i
           (history.data ?? []) as { base_price_cents: number; school_price_cents: number | null; active_from: string }[]
         }
       />
+      {isNew ? null : (
+        <IngredientsEditor
+          menuItemId={id}
+          initial={(
+            (recipe.data ?? []) as unknown as {
+              quantity: number | string;
+              ingredients: { name: string; unit: string } | null;
+            }[]
+          )
+            .filter((r) => r.ingredients)
+            .map((r) => ({ name: r.ingredients!.name, unit: r.ingredients!.unit, quantity: Number(r.quantity) }))}
+          known={[...new Set((known.data ?? []).map((k) => k.name as string))]}
+        />
+      )}
     </div>
   );
 }

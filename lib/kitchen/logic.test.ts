@@ -7,6 +7,9 @@ import {
   cookListCsv,
   cookSentence,
   dietaryRollup,
+  displayAmount,
+  ingredientRollup,
+  ingredientsCsv,
   kitchenSettings,
   labelData,
   manifest,
@@ -16,6 +19,7 @@ import {
   weekSummary,
   type Line,
   type OpsOrder,
+  type RecipeLine,
 } from "./logic";
 
 let n = 0;
@@ -267,5 +271,50 @@ describe("packing and manifest", () => {
     const lines = [line({ order_id: "a" }), line({ order_id: "b" }), line({ order_id: "c" })];
     const stops = manifest(orders, lines, "2026-11-30", { meals_per_bag: 12 });
     expect(stops.map((s) => s.name)).toEqual(["Home c", "Home a", "Home b"]);
+  });
+});
+
+describe("ingredient roll-up", () => {
+  const recipes: RecipeLine[] = [
+    { menu_item_id: "mac", ingredient: "Pasta", unit: "g", quantity: 80 },
+    { menu_item_id: "mac", ingredient: "Cheddar", unit: "g", quantity: 40 },
+    { menu_item_id: "wrap", ingredient: "Tortilla", unit: "each", quantity: 1 },
+    { menu_item_id: "wrap", ingredient: "cheddar", unit: "g", quantity: 20 },
+  ];
+
+  it("sums portions × amount per day and for the week, merging names case-insensitively", () => {
+    const r = ingredientRollup(
+      [
+        line({ menu_item_id: "mac", item_name: "Mac", quantity: 10, delivery_date: "2026-12-07" }),
+        line({ menu_item_id: "mac", item_name: "Mac", quantity: 5, delivery_date: "2026-12-08" }),
+        line({ menu_item_id: "wrap", item_name: "Wrap", quantity: 3, delivery_date: "2026-12-08" }),
+      ],
+      recipes,
+    );
+    expect(r.week).toEqual([
+      { ingredient: "Cheddar", unit: "g", amount: 660 },
+      { ingredient: "Pasta", unit: "kg", amount: 1.2 },
+      { ingredient: "Tortilla", unit: "each", amount: 3 },
+    ]);
+    expect(r.days.map((d) => d.date)).toEqual(["2026-12-07", "2026-12-08"]);
+    expect(r.days[0]!.rows).toEqual([
+      { ingredient: "Cheddar", unit: "g", amount: 400 },
+      { ingredient: "Pasta", unit: "g", amount: 800 },
+    ]);
+    expect(r.missing).toEqual([]);
+  });
+
+  it("lists meals that have no ingredients yet", () => {
+    const r = ingredientRollup([line({ menu_item_id: "soup", item_name: "Soup", quantity: 2 })], recipes);
+    expect(r.week).toEqual([]);
+    expect(r.missing).toEqual(["Soup"]);
+  });
+
+  it("converts big amounts to bigger units and exports a safe CSV", () => {
+    expect(displayAmount(2400, "g")).toEqual({ amount: 2.4, unit: "kg" });
+    expect(displayAmount(1500, "ml")).toEqual({ amount: 1.5, unit: "l" });
+    expect(displayAmount(48, "oz")).toEqual({ amount: 3, unit: "lb" });
+    const csv = ingredientsCsv({ week: [{ ingredient: "=cmd", unit: "g", amount: 5 }], days: [], missing: [] });
+    expect(csv).toBe("Day,Ingredient,Amount,Unit\r\nWhole week,'=cmd,5,g\r\n");
   });
 });

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 
 import { STAFF } from "@/lib/admin/action";
 import { authorizeAction } from "@/lib/auth/guards";
-import { getKitchenSettings, getKitchenWeeks, getWeekLines } from "@/lib/kitchen/data";
-import { cookable, cookList, cookListCsv, labelData } from "@/lib/kitchen/logic";
+import { getKitchenSettings, getKitchenWeeks, getRecipes, getWeekLines } from "@/lib/kitchen/data";
+import { cookable, cookList, cookListCsv, ingredientRollup, ingredientsCsv, labelData } from "@/lib/kitchen/logic";
 import { cookListPdf, labelsPdf } from "@/lib/kitchen/pdf";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +37,12 @@ export async function GET(request: Request) {
       return new NextResponse(cookListCsv(cookList(cooking)), {
         headers: headers("text/csv; charset=utf-8", `${name}-cook-list.csv`),
       });
+    case "ingredients-csv": {
+      const recipes = await getRecipes(cooking.map((l) => l.menu_item_id ?? ""));
+      return new NextResponse(ingredientsCsv(ingredientRollup(cooking, recipes)), {
+        headers: headers("text/csv; charset=utf-8", `${name}-ingredients.csv`),
+      });
+    }
     case "cook-pdf":
       return new NextResponse(
         new Uint8Array(await cookListPdf(cookList(cooking), `Cook list: week of ${week.week_start}`)),

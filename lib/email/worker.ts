@@ -91,6 +91,13 @@ async function handleOne(
     return "skipped";
   }
   try {
+    // Addresses that hard-bounced (or that Resend suppresses) get nothing;
+    // ones that marked us as spam get only transactional and security email.
+    const { data: suppressed } = await admin.rpc("email_suppression_reason", { p_address: n.to_address });
+    if (suppressed === "hard_bounce" || suppressed === "suppressed")
+      throw new SkipEmail(`address suppressed (${suppressed})`);
+    if (suppressed === "complaint" && entry?.category === "marketing")
+      throw new SkipEmail("address marked our email as spam");
     let unsubscribe: { pageUrl: string; oneClickUrl: string; label: string } | null = null;
     if (entry?.category === "marketing" && entry.topic) {
       const userId = n.user_id ?? (await householdUser(admin, n.household_id));

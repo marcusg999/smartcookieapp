@@ -92,7 +92,12 @@ test("first-time parent: onboarding → order for two kids → allergy confirmat
   await page.getByRole("button", { name: "Continue" }).click();
 
   // ZIP inside a zone, then the address.
-  await fillStable(page.getByLabel("ZIP code").first(), "91105");
+  // Under load, step 1's save can finish (and refresh the page) after the ZIP
+  // is typed; re-type until the check button is enabled, then click it.
+  await expect(async () => {
+    await fillStable(page.getByLabel("ZIP code").first(), "91105");
+    await expect(page.getByRole("button", { name: "Check my ZIP" })).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 30_000 });
   await page.getByRole("button", { name: "Check my ZIP" }).click();
   await expect(page.getByText(/we deliver to Pasadena/i)).toBeVisible();
   await page.getByLabel("Street address").fill("12 Lemon Grove");

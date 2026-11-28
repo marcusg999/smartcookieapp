@@ -301,3 +301,32 @@ test("owner allows a late order for one family; that family can open the closed 
   await signInWithPassword(otherPage, otherEmail, `/order?week=${week!.id}`);
   await expect(otherPage.getByRole("heading", { name: /week of March 1/ })).toHaveCount(0);
 });
+
+test("the owner adds an ingredient to a meal and the cook list totals it for the week", async ({ page }) => {
+  test.slow(); // signing in waits for a fresh authenticator code
+  const fam = await familyWithOrder({ first: `Ing${randomUUID().slice(0, 4)}`, mealSlug: "black-bean-quesadilla" });
+  const { data: meal } = await admin.from("menu_items").select("id").eq("slug", "black-bean-quesadilla").single();
+  await signInStaff(page, "owner");
+
+  await page.goto(`/admin/menu/${meal!.id}`);
+  const editor = page.getByRole("region", { name: "Ingredients for the cook list" });
+  const names = editor.locator("input[list=known-ingredients]");
+  await expect(names.first()).toBeVisible();
+  expect(await names.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toContain(
+    "Whole-wheat tortilla",
+  );
+  const salsa = `Salsa ${randomUUID().slice(0, 6)}`;
+  await editor.getByRole("button", { name: "Add ingredient" }).click();
+  await names.last().fill(salsa);
+  await editor.getByRole("spinbutton").last().fill("20");
+  await editor.getByRole("button", { name: "Save ingredients" }).click();
+  await expect(page.getByText("Ingredients saved.")).toBeVisible();
+
+  await page.goto(`/admin/kitchen?week=${fam.week.id}`);
+  const section = page.getByRole("region", { name: "Ingredients" });
+  await expect(section.getByText("Whole-wheat tortilla").first()).toBeVisible();
+  await expect(section.getByText(salsa).first()).toBeVisible();
+  const csv = await page.request.get(`/admin/kitchen-export?kind=ingredients-csv&week=${fam.week.id}`);
+  expect(csv.status()).toBe(200);
+  expect(await csv.text()).toContain(`Whole week,${salsa},`);
+});

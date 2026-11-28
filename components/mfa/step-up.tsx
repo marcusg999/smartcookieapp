@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ActionResult } from "@/lib/auth/action-result";
 
+import { useAuthCopy } from "../auth/auth-copy";
 import { TotpChallenge } from "./totp-challenge";
 
 type Runner = <T>(action: () => Promise<ActionResult<T>>) => Promise<ActionResult<T>>;
@@ -17,6 +18,7 @@ const StepUpContext = createContext<Runner | null>(null);
  * for a fresh TOTP code, then the action is retried once.
  */
 export function StepUpProvider({ factorId, children }: { factorId: string | null; children: ReactNode }) {
+  const t = useAuthCopy();
   const [open, setOpen] = useState(false);
   const resolver = useRef<((verified: boolean) => void) | null>(null);
 
@@ -45,10 +47,8 @@ export function StepUpProvider({ factorId, children }: { factorId: string | null
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close(false))}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirm it&apos;s you</DialogTitle>
-            <DialogDescription>
-              This is a sensitive action. Enter a fresh code from your authenticator app to continue.
-            </DialogDescription>
+            <DialogTitle>{t("mfa_stepup_title")}</DialogTitle>
+            <DialogDescription>{t("mfa_stepup_body")}</DialogDescription>
           </DialogHeader>
           {factorId && open ? (
             <TotpChallenge factorId={factorId} purpose="step_up" onVerified={() => close(true)} />

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { TotpCodeField } from "./totp-code-field";
+import { useAuthCopy } from "../auth/auth-copy";
 
 /** Verify an existing TOTP factor (or a backup code) to reach AAL2. */
 export function TotpChallenge({
@@ -23,6 +24,7 @@ export function TotpChallenge({
   onVerified?: () => void;
   doneHref?: string;
 }) {
+  const t = useAuthCopy();
   const router = useRouter();
   const [useBackup, setUseBackup] = useState(false);
   const [state, action, pending] = useActionState(verifyTotp, null);
@@ -41,16 +43,16 @@ export function TotpChallenge({
     return (
       <form action={backupAction} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="recovery-code">Backup code</Label>
+          <Label htmlFor="recovery-code">{t("mfa_backup_label")}</Label>
           <Input id="recovery-code" name="recoveryCode" autoComplete="one-time-code" required autoFocus />
         </div>
         <FormMessage state={backupState} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={backupPending}>
-            {backupPending ? "Verifying…" : "Verify backup code"}
+            {backupPending ? t("mfa_verifying") : t("mfa_verify_backup")}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setUseBackup(false)}>
-            Use authenticator app
+            {t("mfa_use_app")}
           </Button>
         </div>
       </form>
@@ -65,11 +67,11 @@ export function TotpChallenge({
       <FormMessage state={state && !state.ok ? state : null} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? "Verifying…" : "Verify"}
+          {pending ? t("mfa_verifying") : t("mfa_verify")}
         </Button>
         {purpose === "challenge" ? (
           <Button type="button" variant="ghost" onClick={() => setUseBackup(true)}>
-            Use a backup code
+            {t("mfa_use_backup")}
           </Button>
         ) : null}
       </div>

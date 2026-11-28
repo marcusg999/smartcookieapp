@@ -64,15 +64,22 @@ export const getContent = cache(async (): Promise<Content> => {
   return new Content(merged, true);
 });
 
+/**
+ * Launch wording for every registered key. A key missing from the database
+ * (e.g. right after a deploy that added it, before bootstrap.sql runs) shows
+ * this instead of an empty string. An owner's edit, even an empty one, wins.
+ */
+const DEFAULTS: ContentMap = Object.fromEntries(CONTENT_GROUPS.flatMap((g) => g.items).map((d) => [d.key, d.default]));
+
 export class Content {
   constructor(
     private readonly values: ContentMap,
     readonly preview: boolean,
   ) {}
 
-  /** Plain text. Missing keys render as an empty string (and are reported in dev). */
+  /** Plain text. Unregistered keys missing from the database render as "" (reported in dev). */
   text(key: string, vars?: Record<string, string>): string {
-    const value = this.values[key];
+    const value = this.values[key] ?? DEFAULTS[key];
     if (typeof value !== "string") {
       if (process.env.NODE_ENV !== "production") console.warn(`[content] missing text for "${key}"`);
       return "";
@@ -81,7 +88,7 @@ export class Content {
   }
 
   cta(key: string): Cta {
-    const value = this.values[key] as Partial<Cta> | undefined;
+    const value = (this.values[key] ?? DEFAULTS[key]) as Partial<Cta> | undefined;
     return {
       label: typeof value?.label === "string" ? value.label : "",
       // Re-checked at render: only site-relative, http(s) or mailto links.
@@ -90,7 +97,7 @@ export class Content {
   }
 
   rich(key: string): RichNode | null {
-    const value = this.values[key] as RichNode | undefined;
+    const value = (this.values[key] ?? DEFAULTS[key]) as RichNode | undefined;
     return value && typeof value === "object" && value.type === "doc" ? value : null;
   }
 
@@ -100,7 +107,7 @@ export class Content {
    */
   group(prefix: string): Record<string, string> {
     const out: Record<string, string> = {};
-    for (const [key, value] of Object.entries(this.values)) {
+    for (const [key, value] of Object.entries({ ...DEFAULTS, ...this.values })) {
       if (key.startsWith(prefix) && typeof value === "string") out[key.slice(prefix.length)] = value;
     }
     return out;

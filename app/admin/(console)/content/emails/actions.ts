@@ -1,5 +1,8 @@
 "use server";
 
+import { createHash } from "node:crypto";
+
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { adminAction, check, OWNER } from "@/lib/admin/action";
@@ -134,6 +137,43 @@ export async function sendTestEmail(input: z.input<typeof schema>) {
       });
       if (!res.ok) return fail("unknown", "The test email couldn't be sent. Check the email settings.");
       return { result: { ok: true, message: `Test sent to ${user.email}.` } };
+    },
+  );
+}
+
+// ─── Delivery tracking (Group 3a) ──────────────────────────────────────────
+const hashSchema = z.object({ hash: z.string().regex(/^[0-9a-f]{64}$/) });
+
+/** The owner lets email go to an address again (e.g. the family fixed their mailbox). */
+export async function clearSuppression(input: z.input<typeof hashSchema>) {
+  return adminAction(
+    { roles: OWNER, action: "email.suppression_cleared", schema: hashSchema, input },
+    async ({ hash }, { supabase }) => {
+      check(await supabase.rpc("clear_email_suppression", { p_hash: hash }));
+      revalidatePath("/admin/content/emails");
+      return {
+        auditEntity: { type: "email_suppression", id: hash.slice(0, 16) },
+        result: { ok: true, message: "Emails will go to this address again." },
+      };
+    },
+  );
+}
+
+const lookupSchema = z.object({ email: z.email("Enter an email address.").max(254) });
+
+/** "Is this family's address blocked?" The log keeps hashes only, so hash what was typed. */
+export async function lookupSuppression(input: z.input<typeof lookupSchema>) {
+  return adminAction(
+    { roles: OWNER, action: "email.suppression_lookup", schema: lookupSchema, input },
+    async ({ email }, { supabase }) => {
+      const hash = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
+      const { data } = await supabase
+        .from("email_suppressions")
+        .select("reason, detail")
+        .eq("recipient_hash", hash)
+        .is("cleared_at", null)
+        .maybeSingle();
+      return { result: { ok: true, data: { hash, reason: data?.reason ?? null, detail: data?.detail ?? null } } };
     },
   );
 }

@@ -568,13 +568,75 @@ export function manifest(
   );
 }
 
+/** One ingredient of a meal, per portion (Group 3d). */
+export type RecipeLine = { menu_item_id: string; ingredient: string; unit: string; quantity: number };
+export type IngredientRow = { ingredient: string; unit: string; amount: number };
+export type IngredientRollup = {
+  /** The whole week: the shopping list. */
+  week: IngredientRow[];
+  /** Per delivery day: what to prep that day. */
+  days: { date: string; rows: IngredientRow[] }[];
+  /** Meals on the list with no ingredients entered yet. */
+  missing: string[];
+};
+
+/** Bigger units read better on a shopping list: 2,400 g → 2.4 kg. */
+export function displayAmount(amount: number, unit: string): { amount: number; unit: string } {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  if (unit === "g" && amount >= 1000) return { amount: round(amount / 1000), unit: "kg" };
+  if (unit === "ml" && amount >= 1000) return { amount: round(amount / 1000), unit: "l" };
+  if (unit === "oz" && amount >= 32) return { amount: round(amount / 16), unit: "lb" };
+  return { amount: round(amount), unit };
+}
+
 /**
- * Ingredient roll-up hook (Phase 8 nice-to-have). Menu items carry free-text
- * ingredients today; once items have structured ingredients (quantity per
- * portion), sum them here per day.
+ * Ingredient roll-up: for each cookable line, portions × amount per portion,
+ * summed per delivery day and for the week. Same lines as the cook list
+ * (allergy-modified meals use the same recipe).
  */
-export function ingredientRollup(): null {
-  return null;
+export function ingredientRollup(lines: Line[], recipes: RecipeLine[]): IngredientRollup {
+  const byItem = new Map<string, RecipeLine[]>();
+  for (const r of recipes) byItem.set(r.menu_item_id, [...(byItem.get(r.menu_item_id) ?? []), r]);
+  const week = new Map<string, IngredientRow>();
+  const days = new Map<string, Map<string, IngredientRow>>();
+  const missing = new Set<string>();
+  const add = (map: Map<string, IngredientRow>, r: RecipeLine, qty: number) => {
+    const key = `${r.ingredient.toLowerCase()}|${r.unit}`;
+    const row = map.get(key) ?? { ingredient: r.ingredient, unit: r.unit, amount: 0 };
+    row.amount += r.quantity * qty;
+    map.set(key, row);
+  };
+  for (const l of lines) {
+    const recipe = l.menu_item_id ? byItem.get(l.menu_item_id) : undefined;
+    if (!recipe?.length) {
+      missing.add(l.item_name);
+      continue;
+    }
+    const date = l.delivery_date ?? "";
+    if (!days.has(date)) days.set(date, new Map());
+    for (const r of recipe) {
+      add(week, r, l.quantity);
+      add(days.get(date)!, r, l.quantity);
+    }
+  }
+  const sorted = (m: Map<string, IngredientRow>) =>
+    [...m.values()]
+      .map((r) => ({ ...r, ...displayAmount(r.amount, r.unit) }))
+      .sort((a, b) => a.ingredient.localeCompare(b.ingredient));
+  return {
+    week: sorted(week),
+    days: [...days.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, m]) => ({ date, rows: sorted(m) })),
+    missing: [...missing].sort(),
+  };
+}
+
+export function ingredientsCsv(r: IngredientRollup): string {
+  const head = ["Day", "Ingredient", "Amount", "Unit"];
+  const body = [
+    ...r.week.map((x) => ["Whole week", x.ingredient, x.amount, x.unit]),
+    ...r.days.flatMap((d) => d.rows.map((x) => [d.date, x.ingredient, x.amount, x.unit])),
+  ];
+  return [head, ...body].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 export const PAYMENT_LABEL: Record<string, string> = {

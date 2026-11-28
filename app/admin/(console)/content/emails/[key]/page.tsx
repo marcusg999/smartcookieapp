@@ -31,7 +31,7 @@ export default async function EmailPage({ params }: PageProps<"/admin/content/em
     // log keeps a hash so support can match "did my email go out?".
     supabase
       .from("notifications_log")
-      .select("id, status, recipient_hash, created_at, sent_at, error, attempts")
+      .select("id, status, recipient_hash, created_at, sent_at, error, attempts, delivery_detail, delivered_at")
       .eq("template_key", key)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -97,7 +97,11 @@ export default async function EmailPage({ params }: PageProps<"/admin/content/em
                     <td className="py-2 pr-3 font-mono text-xs">
                       {(r.recipient_hash as string | null)?.slice(0, 12) ?? "—"}
                     </td>
-                    <td className="py-2 text-xs">{r.error ?? (r.attempts ? `${r.attempts} attempt(s)` : "")}</td>
+                    <td className="py-2 text-xs">
+                      {(r.delivery_detail as string | null) ??
+                        r.error ??
+                        (r.attempts ? `${r.attempts} attempt(s)` : "")}
+                    </td>
                   </tr>
                 ))}
               </tbody>

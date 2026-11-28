@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { signOut } from "@/app/(auth)/actions";
+import { AuthCopyProvider } from "@/components/auth/auth-copy";
 import { Toaster } from "@/components/admin/toaster";
 import { Logo } from "@/components/layout/logo";
 import { NavLink } from "@/components/layout/nav-link";
@@ -25,6 +26,7 @@ import { StepUpProvider } from "@/components/mfa/step-up";
 import { Button } from "@/components/ui/button";
 import { OPS, OWNER, STAFF } from "@/lib/admin/action";
 import { requireStaffAAL2 } from "@/lib/auth/guards";
+import { getContent } from "@/lib/content/content";
 import type { AppRole } from "@/lib/auth/roles";
 import { createClient } from "@/lib/supabase/server";
 
@@ -106,7 +108,7 @@ export default async function AdminConsoleLayout({ children }: LayoutProps<"/adm
   const allowed = (item: NavItem) => item.roles.some((role) => user.roles.includes(role));
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter(allowed) })).filter((g) => g.items.length > 0);
 
-  const supabase = await createClient();
+  const [supabase, c] = await Promise.all([createClient(), getContent()]);
   const { data: factors } = await supabase.auth.mfa.listFactors();
   const factorId = factors?.totp.find((f) => f.status === "verified")?.id ?? null;
 
@@ -174,7 +176,9 @@ export default async function AdminConsoleLayout({ children }: LayoutProps<"/adm
         </form>
       </aside>
       <main id="main" className="min-w-0 flex-1 px-4 py-6 md:px-8 lg:py-8 print:p-0">
-        <StepUpProvider factorId={factorId}>{children}</StepUpProvider>
+        <AuthCopyProvider copy={c.group("auth.")}>
+          <StepUpProvider factorId={factorId}>{children}</StepUpProvider>
+        </AuthCopyProvider>
       </main>
       <Toaster />
     </div>

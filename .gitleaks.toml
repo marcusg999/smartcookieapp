@@ -19,6 +19,8 @@ regexes = [
   '''re_(ci_)?dummy''',
   '''1x0{20,}AA''',
   '''e2e-only-cron-secret-not-used-in-production-000''',
+  # Test-only Resend webhook secret (base64 of "e2e-only-resend-webhook-secret-000").
+  '''whsec_ZTJlLW9ubHktcmVzZW5kLXdlYmhvb2stc2VjcmV0LTAwMA==''',
   '''JBSWY3DPEHPK3PXP''',
   # Fake passwords for e2e test users and the local seed accounts.
   '''Correct-horse-battery-42''',

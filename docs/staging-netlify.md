@@ -48,6 +48,7 @@ A short path to a staging site Hannah can click through. The full production run
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`               | the `.env.example` placeholders (in-memory rate limits on staging) or a real Upstash database           |
    | `NEXT_PUBLIC_SENTRY_DSN`                                           | placeholder from `.env.example`, or a Sentry staging project                                            |
    | `CRON_SECRET`                                                      | 32+ random characters                                                                                   |
+   | `RESEND_WEBHOOK_SECRET` (optional)                                 | the Resend webhook's signing secret (`whsec_…`), only once real email is set up; leave unset otherwise  |
 
    **Placeholder formats that pass the startup check** (staging demo without real services):
 

@@ -12,11 +12,13 @@ import { TAGS } from "./content";
 
 export const getPublicPlans = unstable_cache(
   async (): Promise<Plan[]> => {
-    const { data } = await createPublicClient()
+    const { data, error } = await createPublicClient()
       .from("plans")
       .select(PLAN_COLUMNS)
       .eq("audience", "family")
       .order("sort_order");
+    // Throw instead of returning [] so a failed fetch is never cached (callers fall back).
+    if (error) throw new Error(`public data fetch failed: ${error.code}`);
     return (data ?? []) as Plan[];
   },
   ["public-plans"],
@@ -27,11 +29,13 @@ export type PublicFaq = { id: string; question: string; answer_rich: RichNode | 
 
 export const getPublishedFaqs = unstable_cache(
   async (): Promise<PublicFaq[]> => {
-    const { data } = await createPublicClient()
+    const { data, error } = await createPublicClient()
       .from("faqs")
       .select("id, question, answer_rich, category")
       .eq("is_published", true)
       .order("sort_order");
+    // Throw instead of returning [] so a failed fetch is never cached (callers fall back).
+    if (error) throw new Error(`public data fetch failed: ${error.code}`);
     return (data ?? []) as PublicFaq[];
   },
   ["public-faqs"],
@@ -40,11 +44,13 @@ export const getPublishedFaqs = unstable_cache(
 
 export const getPublishedTestimonials = unstable_cache(
   async (): Promise<{ id: string; quote: string; attribution: string | null }[]> => {
-    const { data } = await createPublicClient()
+    const { data, error } = await createPublicClient()
       .from("testimonials")
       .select("id, quote, attribution")
       .eq("is_published", true)
       .order("sort_order");
+    // Throw instead of returning [] so a failed fetch is never cached (callers fall back).
+    if (error) throw new Error(`public data fetch failed: ${error.code}`);
     return (data ?? []) as { id: string; quote: string; attribution: string | null }[];
   },
   ["public-testimonials"],
@@ -60,11 +66,13 @@ export type FooterPage = {
 
 export const getPublishedPageSlugs = unstable_cache(
   async (): Promise<FooterPage[]> => {
-    const { data } = await createPublicClient()
+    const { data, error } = await createPublicClient()
       .from("pages_public")
       .select("slug, title, footer_group, footer_order")
       .order("footer_order")
       .order("title");
+    // Throw instead of returning [] so a failed fetch is never cached (callers fall back).
+    if (error) throw new Error(`public data fetch failed: ${error.code}`);
     return (data ?? []) as FooterPage[];
   },
   ["public-page-slugs"],

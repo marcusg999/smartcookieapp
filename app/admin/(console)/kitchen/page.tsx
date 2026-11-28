@@ -2,8 +2,8 @@ import { Download } from "lucide-react";
 
 import { dayLabel, KitchenHeader } from "@/components/kitchen/kit";
 import { requireStaffAAL2 } from "@/lib/auth/guards";
-import { getKitchenSettings, getKitchenWeeks, getWeekLines, pickKitchenWeek } from "@/lib/kitchen/data";
-import { cookable, cookList, isUnpaid, needsAttention, whoFor } from "@/lib/kitchen/logic";
+import { getKitchenSettings, getKitchenWeeks, getRecipes, getWeekLines, pickKitchenWeek } from "@/lib/kitchen/data";
+import { cookable, cookList, ingredientRollup, isUnpaid, needsAttention, whoFor } from "@/lib/kitchen/logic";
 import { todayInZone } from "@/lib/time";
 
 export const metadata = { title: "Cook list" };
@@ -21,7 +21,9 @@ export default async function CookListPage({ searchParams }: PageProps<"/admin/k
     todayInZone("America/Los_Angeles"),
   );
   const lines = week ? await getWeekLines(week.id) : [];
-  const rows = cookList(cookable(lines, settings));
+  const cooking = cookable(lines, settings);
+  const rows = cookList(cooking);
+  const ingredients = ingredientRollup(cooking, await getRecipes(cooking.map((l) => l.menu_item_id ?? "")));
   const days = [...new Set(rows.map((r) => r.date))];
   const unpaid = settings.exclude_unpaid ? lines.filter(isUnpaid) : [];
   const conflicts = needsAttention(lines);
@@ -94,6 +96,41 @@ export default async function CookListPage({ searchParams }: PageProps<"/admin/k
           </table>
         </section>
       ))}
+      {cooking.length ? (
+        <section className="mt-10 break-inside-avoid" aria-labelledby="ingredients-h">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b-4 border-ink pb-1">
+            <h2 id="ingredients-h" className="text-3xl font-black">
+              Ingredients
+            </h2>
+            {week ? (
+              <a className={`${btn} print:hidden`} href={`/admin/kitchen-export?kind=ingredients-csv&week=${week.id}`}>
+                <Download aria-hidden="true" className="size-4" /> Ingredients CSV
+              </a>
+            ) : null}
+          </div>
+          {ingredients.missing.length ? (
+            <p className="mt-3 rounded-xl border-2 border-dashed border-ink p-3 text-base">
+              Not counted yet (no ingredients entered): {ingredients.missing.join(", ")}. Add them in Menu → Items.
+            </p>
+          ) : null}
+          {ingredients.week.length ? (
+            <div className="mt-4 grid gap-6 md:grid-cols-2">
+              <div>
+                <h3 className="text-xl font-black">Whole week (shopping list)</h3>
+                <IngredientList rows={ingredients.week} />
+              </div>
+              <div className="space-y-4">
+                {ingredients.days.map((d) => (
+                  <div key={d.date}>
+                    <h3 className="text-xl font-black">{dayLabel(d.date)}</h3>
+                    <IngredientList rows={d.rows} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
       {unpaid.length ? (
         <section
           className="mt-10 rounded-2xl border-2 border-dashed border-ink p-4 print:hidden"
@@ -117,5 +154,20 @@ export default async function CookListPage({ searchParams }: PageProps<"/admin/k
         </section>
       ) : null}
     </div>
+  );
+}
+
+function IngredientList({ rows }: { rows: { ingredient: string; unit: string; amount: number }[] }) {
+  return (
+    <ul className="mt-1 divide-y divide-ink/20 text-base">
+      {rows.map((r) => (
+        <li key={`${r.ingredient}|${r.unit}`} className="flex justify-between gap-3 py-1.5">
+          <span>{r.ingredient}</span>
+          <span className="font-bold tabular-nums">
+            {r.amount.toLocaleString("en-US")} {r.unit}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
