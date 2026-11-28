@@ -329,4 +329,8 @@ test("the owner adds an ingredient to a meal and the cook list totals it for the
   const csv = await page.request.get(`/admin/kitchen-export?kind=ingredients-csv&week=${fam.week.id}`);
   expect(csv.status()).toBe(200);
   expect(await csv.text()).toContain(`Whole week,${salsa},`);
+  const pdf = await page.request.get(`/admin/kitchen-export?kind=cook-pdf&week=${fam.week.id}`);
+  const text = pdfText(Buffer.from(await pdf.body()));
+  expect(text).toContain("Ingredients");
+  expect(text).toContain(salsa);
 });
