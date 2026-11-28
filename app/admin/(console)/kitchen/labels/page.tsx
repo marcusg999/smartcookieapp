@@ -83,6 +83,7 @@ export default async function LabelsPage({ searchParams }: PageProps<"/admin/kit
             <p className="text-xl font-black">{l.name}</p>
             <p className="text-sm">{l.place}</p>
             <p className="font-bold">{l.meal}</p>
+            {l.bag ? <p className="text-sm font-bold">{l.bag}</p> : null}
             <p className="text-sm">
               Delivered {dayLabel(l.deliveryDate)} · Use by {formatDay(l.useBy)}
             </p>

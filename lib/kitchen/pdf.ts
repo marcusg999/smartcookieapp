@@ -106,7 +106,11 @@ export async function labelsPdf(
     doc
       .font("Helvetica")
       .fontSize(8)
-      .text(pdfText(label.place), x + pad, cy, { width: w - 26, lineBreak: false, ellipsis: true });
+      .text(pdfText(label.bag ? `${label.place}  |  ${label.bag}` : label.place), x + pad, cy, {
+        width: w - 26,
+        lineBreak: false,
+        ellipsis: true,
+      });
     cy += 12;
     doc
       .font("Helvetica-Bold")

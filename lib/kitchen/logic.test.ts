@@ -318,3 +318,56 @@ describe("ingredient roll-up", () => {
     expect(csv).toBe("Day,Ingredient,Amount,Unit\r\nWhole week,'=cmd,5,g\r\n");
   });
 });
+
+describe("school labels per bag", () => {
+  const school = (p: Partial<Line>) =>
+    line({
+      organization_id: "org",
+      organization_name: "Maple Grove",
+      classroom_name: "Room 4",
+      fulfillment: "school_dropoff",
+      ...p,
+    });
+
+  it("groups a classroom's unnamed meals into bags; named and allergy-safe meals keep their own label", () => {
+    const labels = labelData(
+      [
+        school({ item_name: "Mac", menu_item_id: "mac", quantity: 25, delivery_date: "2026-12-07" }),
+        school({
+          item_name: "Mac",
+          menu_item_id: "mac",
+          quantity: 1,
+          child_first_name: "Ava",
+          child_last_initial: "R",
+        }),
+        school({
+          item_name: "Mac",
+          menu_item_id: "mac",
+          quantity: 1,
+          child_first_name: "Leo",
+          child_allergens: [{ name: "Milk", severity: "severe" }],
+          allergens_contained: ["Milk"],
+        }),
+      ],
+      { use_by_days: 3, school_labels: "per_bag", meals_per_bag: 12 },
+    );
+    const bags = labels.filter((l) => l.bag);
+    expect(bags.map((b) => [b.meal, b.bag])).toEqual([
+      ["Mac ×12", "Bag 1 of 3 · 12 meals"],
+      ["Mac ×12", "Bag 2 of 3 · 12 meals"],
+      ["Mac ×1", "Bag 3 of 3 · 1 meal"],
+    ]);
+    expect(
+      labels
+        .filter((l) => !l.bag)
+        .map((l) => l.name)
+        .sort(),
+    ).toEqual(["Ava R.", "Leo"]);
+  });
+
+  it("keeps one label per meal by default", () => {
+    const labels = labelData([school({ item_name: "Mac", quantity: 5 })], { use_by_days: 3 });
+    expect(labels).toHaveLength(5);
+    expect(labels.every((l) => !l.bag)).toBe(true);
+  });
+});

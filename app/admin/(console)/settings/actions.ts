@@ -57,6 +57,7 @@ const schema = z.object({
     label_sheet: z.enum(["avery_5163", "avery_5164"]),
     use_by_days: z.number().int().min(1).max(14),
     meals_per_bag: z.number().int().min(1).max(100),
+    school_labels: z.enum(["per_meal", "per_bag"]).default("per_meal"),
   }),
   // Phase 9: email timing and the CAN-SPAM postal address.
   email_settings: z.object({
