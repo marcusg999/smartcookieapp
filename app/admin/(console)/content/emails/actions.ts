@@ -177,3 +177,40 @@ export async function lookupSuppression(input: z.input<typeof lookupSchema>) {
     },
   );
 }
+
+// ─── Version history (Group 4d) ────────────────────────────────────────────
+const restoreSchema = z.object({ key: z.string().regex(/^[a-z0-9_]{2,60}$/), versionId: z.uuid() });
+
+/** Put an earlier version's wording back. The current wording becomes a version itself. */
+export async function restoreEmailVersion(input: z.input<typeof restoreSchema>) {
+  return adminAction(
+    { roles: OWNER, action: "email_template.restored", schema: restoreSchema, input },
+    async ({ key, versionId }, { supabase }) => {
+      const v = check(
+        await supabase
+          .from("email_template_versions")
+          .select("subject, preheader, body_rich, cta_label, is_active")
+          .eq("id", versionId)
+          .eq("template_key", key)
+          .single(),
+      );
+      check(
+        await supabase
+          .from("email_templates")
+          .update({
+            subject: v.subject,
+            preheader: v.preheader,
+            body_rich: v.body_rich,
+            cta_label: v.cta_label,
+            is_active: v.is_active,
+          })
+          .eq("key", key),
+      );
+      revalidatePath(`/admin/content/emails/${key}`);
+      return {
+        auditEntity: { type: "email_template", id: key },
+        result: { ok: true, message: "Earlier version restored." },
+      };
+    },
+  );
+}

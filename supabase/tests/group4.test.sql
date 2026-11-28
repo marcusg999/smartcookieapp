@@ -1,7 +1,7 @@
 -- Group 4 (pgTAP): school "delivered" email.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(11);
 
 create function pg_temp.act_as(p_id uuid, p_aal text default 'aal2') returns void language plpgsql as $$
 begin
@@ -44,6 +44,32 @@ select is((select (payload ->> 'meal_count')::int from public.notifications_log
 select is((select count(*)::int from public.notifications_log n join auth.users u on u.email = n.to_address
            join public.user_roles r on r.user_id = u.id and r.role = 'school_staff'
            where n.template_key = 'school_delivered'), 0, 'school staff (not admins) aren''t emailed');
+
+-- Group 4d: email wording versions.
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', '4d000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'owner-g4d@test.local', '', now(), '{}', '{}', now(), now());
+insert into public.user_roles (user_id, role) values ('4d000000-0000-4000-8000-000000000001', 'owner');
+create temp table orig as select subject from public.email_templates where key = 'order_delivered';
+grant select on orig to authenticated;
+
+select pg_temp.act_as('4d000000-0000-4000-8000-000000000001');
+update public.email_templates set subject = 'G4D new subject' where key = 'order_delivered';
+select is((select subject from public.email_template_versions where template_key = 'order_delivered' order by saved_at desc limit 1),
+  (select subject from orig), 'saving keeps the wording it replaced');
+select is((select replaced_by from public.email_template_versions where template_key = 'order_delivered' order by saved_at desc limit 1),
+  '4d000000-0000-4000-8000-000000000001'::uuid, 'and who replaced it');
+update public.email_templates set is_active = is_active where key = 'order_delivered';
+select is((select count(*)::int from public.email_template_versions where template_key = 'order_delivered'), 1,
+  'a save that changes nothing adds no version');
+select throws_ok($$ insert into public.email_template_versions (template_key, subject, body_rich, is_active)
+                    values ('order_delivered', 'x', '{}', true) $$, '42501', null, 'versions can''t be written directly');
+select pg_temp.reset_role();
+do $$ begin for i in 1..35 loop update public.email_templates set subject = 'G4D v' || i where key = 'order_delivered'; end loop; end $$;
+select is((select count(*)::int from public.email_template_versions where template_key = 'order_delivered'), 30,
+  'only the last 30 versions are kept');
+select pg_temp.act_as('4b000000-0000-4000-8000-000000000001');
+select is((select count(*)::int from public.email_template_versions), 0, 'ops staff can''t read email versions');
+select pg_temp.reset_role();
 
 select * from finish();
 rollback;

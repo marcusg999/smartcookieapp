@@ -8,6 +8,7 @@ import { formatInZone } from "@/lib/time";
 import type { RichNode } from "@/lib/validation/rich-text";
 
 import { EmailEditor } from "./email-editor";
+import { EmailVersions } from "./versions";
 
 export const metadata = { title: "Edit email" };
 
@@ -21,10 +22,10 @@ export default async function EmailPage({ params }: PageProps<"/admin/content/em
   await requireStaffAAL2(["owner"]);
   const { key } = await params;
   const supabase = await createClient();
-  const [{ data }, { data: log }, { data: settings }] = await Promise.all([
+  const [{ data }, { data: log }, { data: settings }, { data: versions }] = await Promise.all([
     supabase
       .from("email_templates")
-      .select("key, subject, preheader, body_rich, cta_label, is_active")
+      .select("key, subject, preheader, body_rich, cta_label, is_active, updated_at")
       .eq("key", key)
       .maybeSingle(),
     // Recent sends of this email. Addresses are cleared once handled; the
@@ -36,6 +37,12 @@ export default async function EmailPage({ params }: PageProps<"/admin/content/em
       .order("created_at", { ascending: false })
       .limit(20),
     supabase.from("site_settings").select("timezone").eq("id", true).single(),
+    supabase
+      .from("email_template_versions")
+      .select("id, subject, is_active, saved_at")
+      .eq("template_key", key)
+      .order("saved_at", { ascending: false })
+      .limit(30),
   ]);
   if (!data) notFound();
   const entry = EMAIL_CATALOG[key];
@@ -63,6 +70,8 @@ export default async function EmailPage({ params }: PageProps<"/admin/content/em
         </dl>
       ) : null}
       <EmailEditor
+        // Remount after a restore so the editor shows the restored wording.
+        key={data.updated_at as string}
         template={{
           key: data.key,
           subject: data.subject,
@@ -73,6 +82,15 @@ export default async function EmailPage({ params }: PageProps<"/admin/content/em
         }}
         hasButton={Boolean(entry?.cta)}
         variables={[...allowedVariables(key)].map((name) => ({ name, label: name.replace(/_/g, " ") }))}
+      />
+      <EmailVersions
+        templateKey={data.key}
+        versions={(versions ?? []).map((v) => ({
+          id: v.id as string,
+          subject: v.subject as string,
+          active: v.is_active as boolean,
+          when: formatInZone(v.saved_at as string, tz),
+        }))}
       />
       <section aria-labelledby="log-h" className="rounded-2xl border-2 border-ink bg-paper p-4">
         <h2 id="log-h" className="mb-3 font-display text-xl font-bold">
