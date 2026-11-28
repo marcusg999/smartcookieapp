@@ -79,6 +79,9 @@ export async function buildVariables(
     v.delivery_date = formatDay(p.delivery_date, { weekday: "long", month: "short", day: "numeric" });
   if (typeof p.signed_in_at === "string") v.signed_in_at = formatInZone(p.signed_in_at, timezone);
   if (typeof p.refund_cents === "number") v.refund_amount = formatCents(p.refund_cents);
+  if (typeof p.old_cents === "number") v.old_amount = formatCents(p.old_cents);
+  if (typeof p.new_cents === "number") v.new_amount = formatCents(p.new_cents);
+  if (typeof p.effective_on === "string") v.effective_date = shortWhen(p.effective_on, timezone);
   if (typeof p.overdue_cents === "number") v.overdue_amount = formatCents(p.overdue_cents);
   if (typeof p.reason === "string") v.reason_line = copy[`email.reason.${p.reason}`] ?? "";
   if (typeof p.deep_link_token === "string" && /^[A-Za-z0-9_-]{20,100}$/.test(p.deep_link_token))

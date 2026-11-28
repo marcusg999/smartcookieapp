@@ -441,6 +441,25 @@ export function SettingsForm({ settings }: { settings: SettingsInput }) {
             />
           </Field>
           <Field
+            id="price-change-notice"
+            label="Price change notice (days)"
+            help="When you move subscribers to a new plan price, they're emailed and the new price starts at their first renewal at least this many days later (California requires 7 to 30)."
+          >
+            <Input
+              id="price-change-notice"
+              type="number"
+              min={7}
+              max={30}
+              value={s.email_settings.price_change_notice_days}
+              onChange={(e) =>
+                set("email_settings", {
+                  ...s.email_settings,
+                  price_change_notice_days: Math.min(30, Math.max(7, Number(e.target.value || 7))),
+                })
+              }
+            />
+          </Field>
+          <Field
             id="postal-address"
             label="Mailing address for email footers"
             help="Required by law (CAN-SPAM) in optional emails like the weekly menu. A PO box is fine."

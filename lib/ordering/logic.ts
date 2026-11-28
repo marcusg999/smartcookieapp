@@ -20,6 +20,8 @@ export type PlanAllowance = {
   interval: BillingInterval;
   unit: AllowanceUnit;
   skipped?: boolean;
+  /** Unused meals rolled over from earlier weeks: usable by anyone once a share is spent. */
+  bonusMeals?: number;
 };
 
 export type MealPrice = { priceCents: number; isSnack: boolean };
@@ -72,6 +74,14 @@ export function priceCart(input: {
   const snackShare =
     plan && !plan.skipped && plan.includesSnacks ? weeklyShare(plan.snacksPerInterval, plan.interval) : 0;
   const mealsUsed: Record<string, number> = { ...(input.usedElsewhere?.meals ?? {}) };
+  // Rolled-over meals left: what other orders took beyond each share is already gone (mirrors the database).
+  let bonus =
+    plan && !plan.skipped
+      ? Math.max(
+          (plan.bonusMeals ?? 0) - Object.values(mealsUsed).reduce((sum, n) => sum + Math.max(n - mealShare, 0), 0),
+          0,
+        )
+      : 0;
   const snacksUsed: Record<string, number> = { ...(input.usedElsewhere?.snacks ?? {}) };
 
   let gross = 0;
@@ -89,6 +99,11 @@ export function priceCart(input: {
       const used = meal.isSnack ? snacksUsed : mealsUsed;
       const share = meal.isSnack ? snackShare : mealShare;
       covered = Math.min(Math.max(share - (used[key] ?? 0), 0), qty);
+      if (!meal.isSnack && covered < qty && bonus > 0) {
+        const extra = Math.min(bonus, qty - covered);
+        covered += extra;
+        bonus -= extra;
+      }
       used[key] = (used[key] ?? 0) + covered;
     }
     if (covered > 0) anyCovered = true;

@@ -62,6 +62,8 @@ const schema = z.object({
   email_settings: z.object({
     cutoff_reminder_hours: z.number().int().min(1).max(96),
     renewal_reminder_days: z.number().int().min(1).max(14),
+    // California ARL: 7–30 days' notice before a plan price change applies.
+    price_change_notice_days: z.number().int().min(7).max(30),
     postal_address: z.string().trim().max(200),
     reply_to: z.union([z.literal(""), z.email()]),
   }),

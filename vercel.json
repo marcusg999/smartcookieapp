@@ -3,6 +3,7 @@
   "crons": [
     { "path": "/api/cron/notifications", "schedule": "* * * * *" },
     { "path": "/api/cron/school-invoices", "schedule": "17 15 * * *" },
-    { "path": "/api/cron/payment-health", "schedule": "43 16 * * *" }
+    { "path": "/api/cron/payment-health", "schedule": "43 16 * * *" },
+    { "path": "/api/cron/subscriptions", "schedule": "*/15 * * * *" }
   ]
 }

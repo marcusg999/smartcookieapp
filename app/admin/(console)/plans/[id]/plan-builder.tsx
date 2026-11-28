@@ -262,7 +262,8 @@ export function PlanBuilder({ plan: initial, subscribers }: { plan: Plan; subscr
                 checked={subChoice === "move_at_renewal"}
                 onChange={() => setSubChoice("move_at_renewal")}
               />{" "}
-              Move everyone to the new price at their next renewal. Nobody is charged extra mid-period.
+              Move everyone to the new price. Each subscriber is emailed now and pays the new price from their first
+              renewal after the notice period (Settings → Email), so they can cancel first if they want to.
             </label>
           </fieldset>
         ) : null}

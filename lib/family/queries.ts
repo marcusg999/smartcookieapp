@@ -211,7 +211,7 @@ export async function getAllowance(subscriptionId: string, weekId: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("subscription_allowances")
-    .select("skipped, meals_allowed, meals_used, snacks_allowed, snacks_used")
+    .select("skipped, meals_allowed, meals_used, snacks_allowed, snacks_used, rolled_over_in")
     .eq("subscription_id", subscriptionId)
     .eq("menu_week_id", weekId)
     .maybeSingle();
@@ -221,11 +221,12 @@ export async function getAllowance(subscriptionId: string, weekId: string) {
     meals_used: number;
     snacks_allowed: number;
     snacks_used: number;
+    rolled_over_in: number;
   } | null;
 }
 
 /** Plan in the shape priceCart understands; null when nothing is included right now. */
-export function toPlanAllowance(sub: Subscription | null, skipped: boolean): PlanAllowance | null {
+export function toPlanAllowance(sub: Subscription | null, skipped: boolean, rolledOver = 0): PlanAllowance | null {
   if (!sub || !["active", "trialing"].includes(sub.status)) return null;
   if (sub.paused_until && Date.parse(sub.paused_until) > Date.now()) return null;
   return {
@@ -235,6 +236,7 @@ export function toPlanAllowance(sub: Subscription | null, skipped: boolean): Pla
     interval: sub.plan.billing_interval,
     unit: sub.plan.allowance_unit,
     skipped,
+    bonusMeals: rolledOver,
   };
 }
 
