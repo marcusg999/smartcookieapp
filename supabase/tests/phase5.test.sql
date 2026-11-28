@@ -226,8 +226,11 @@ select is((select count(*)::int from public.notifications_log where template_key
 -- ═══ Pilot mode sign-up ════════════════════════════════════════════════════
 update public.site_settings set pilot_mode = true;
 insert into public.pilot_invites (code) values ('P5-PILOT-OK');
-select throws_ok($$ select pg_temp.mk_user('15000000-0000-4000-8000-000000000009', 'nocode@test.local') $$,
-  '23514', 'PILOT_CODE_INVALID', 'pilot mode: sign-up without a code is refused');
+select pg_temp.mk_user('15000000-0000-4000-8000-000000000009', 'nocode@test.local');
+select ok((select pilot_pending from public.profiles where id = '15000000-0000-4000-8000-000000000009')
+          and not exists (select 1 from public.user_roles where user_id = '15000000-0000-4000-8000-000000000009')
+          and not exists (select 1 from public.household_members where user_id = '15000000-0000-4000-8000-000000000009'),
+  'pilot mode: sign-up without a code is held pending (no role, no household) until a code is entered');
 select lives_ok($$ select pg_temp.mk_user('15000000-0000-4000-8000-00000000000a', 'code@test.local', '{"pilot_code":"p5-pilot-ok"}') $$,
   'pilot mode: sign-up with a valid code works');
 
