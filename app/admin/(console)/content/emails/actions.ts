@@ -163,7 +163,7 @@ const lookupSchema = z.object({ email: z.email("Enter an email address.").max(25
 
 /** "Is this family's address blocked?" The log keeps hashes only, so hash what was typed. */
 export async function lookupSuppression(input: z.input<typeof lookupSchema>) {
-  return adminAction<typeof lookupSchema, { hash: string; reason: string | null; detail: string | null }>(
+  return adminAction(
     { roles: OWNER, action: "email.suppression_lookup", schema: lookupSchema, input },
     async ({ email }, { supabase }) => {
       const hash = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
