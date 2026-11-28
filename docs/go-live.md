@@ -54,6 +54,7 @@ Do every step on **staging first** (the dry run), then repeat on production. Tic
 
 - [ ] The client owns the domain. Point the apex and `www` at Vercel; HTTPS is automatic. HSTS is sent by the app.
 - [ ] Email: follow the deliverability checklist in `docs/phase-9.md` (Resend domain on `mail.<domain>`, SPF and DKIM records, DMARC `p=none` then `quarantine`).
+- [ ] Email delivery tracking: Resend → Webhooks → add `https://<domain>/api/webhooks/resend` with the events `email.sent`, `email.delivered`, `email.delivery_delayed`, `email.bounced`, `email.complained`, `email.failed`, `email.suppressed`. Copy the signing secret (`whsec_…`) into `RESEND_WEBHOOK_SECRET` and redeploy. Check Admin → Content → Emails: the "stopped addresses" panel no longer says tracking is off.
 
 ## 4. Vercel
 
