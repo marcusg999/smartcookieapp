@@ -334,3 +334,27 @@ test("the owner adds an ingredient to a meal and the cook list totals it for the
   expect(text).toContain("Ingredients");
   expect(text).toContain(salsa);
 });
+
+test("ops add a driver, give them a stop, and open that driver's run in Google Maps", async ({ page }) => {
+  test.slow(); // signing in waits for a fresh authenticator code
+  const fam = await familyWithOrder({ first: `Rt${randomUUID().slice(0, 4)}`, mealSlug: "veggie-pasta-salad" });
+  await signInStaff(page, "ops");
+  const day = fam.week.delivery_dates[0]!;
+  await page.goto(`/admin/kitchen/manifest?week=${fam.week.id}&day=${day}`);
+
+  const driver = `Driver ${randomUUID().slice(0, 5)}`;
+  const panel = page.getByRole("region", { name: "Drivers" });
+  await panel.getByLabel("Name").fill(driver);
+  await panel.getByRole("button", { name: "Add driver" }).click();
+  await expect(panel.getByText(driver)).toBeVisible();
+
+  const familyName = `The ${fam.name.split(" ")[0]} family`;
+  const stop = page.getByRole("listitem").filter({ hasText: familyName });
+  await stop.getByLabel(`Driver for ${familyName}`).selectOption({ label: driver });
+  await expect(stop.getByText(`Driver: ${driver}`)).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Driver" }).getByRole("link", { name: driver }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: familyName })).toBeVisible();
+  const maps = page.getByRole("link", { name: /Open in Google Maps/ });
+  await expect(maps).toHaveAttribute("href", /google\.com\/maps\/dir\/.*9\+Kitchen\+Test\+Rd/);
+});
