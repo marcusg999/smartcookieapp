@@ -35,6 +35,8 @@ const pageSchema = z.object({
   seo_title: z.string().trim().max(70),
   seo_description: z.string().trim().max(200),
   og_image: z.string().trim().max(300),
+  footer_group: z.enum(["company", "legal", "hidden"]).default("company"),
+  footer_order: z.coerce.number().int().min(0).max(99).default(0),
   body: richTextSchema,
   publish: z.boolean().default(false),
 });
@@ -59,6 +61,8 @@ export async function savePage(input: z.input<typeof pageSchema>) {
         seo_title: data.seo_title || null,
         seo_description: data.seo_description || null,
         og_image: data.og_image || null,
+        footer_group: data.footer_group,
+        footer_order: data.footer_order,
         body_draft: data.body,
         ...(data.publish
           ? { body_published: data.body, is_published: true, published_at: new Date().toISOString() }

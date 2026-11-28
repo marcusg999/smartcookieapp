@@ -3,7 +3,9 @@ import { unstable_cache } from "next/cache";
 import { notFound } from "next/navigation";
 
 import { RichText } from "@/components/rich-text";
-import { TAGS } from "@/lib/content/content";
+import { getContent, TAGS } from "@/lib/content/content";
+import { fillPlaceholders, legalVars } from "@/lib/content/legal";
+import { getPublicSettings } from "@/lib/content/settings";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { RichNode } from "@/lib/validation/rich-text";
 
@@ -14,13 +16,14 @@ type PublicPage = {
   seo_description: string | null;
   og_image: string | null;
   body: RichNode | null;
+  published_at: string | null;
 };
 
 const getPage = unstable_cache(
   async (slug: string): Promise<PublicPage | null> => {
     const { data } = await createPublicClient()
       .from("pages_public")
-      .select("slug, title, seo_title, seo_description, og_image, body")
+      .select("slug, title, seo_title, seo_description, og_image, body, published_at")
       .eq("slug", slug)
       .maybeSingle();
     return (data as PublicPage | null) ?? null;
@@ -42,10 +45,12 @@ export default async function CmsPage({ params }: PageProps<"/[slug]">) {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) notFound();
   const page = await getPage(slug);
   if (!page) notFound();
+  const [c, settings] = await Promise.all([getContent(), getPublicSettings().catch(() => null)]);
+  const vars = legalVars((k) => c.text(k), settings, page.published_at, settings?.timezone);
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-14">
       <h1 className="text-5xl leading-tight font-black">{page.title}</h1>
-      <RichText doc={page.body} className="mt-8 text-lg leading-relaxed" />
+      <RichText doc={fillPlaceholders(page.body, vars)} className="mt-8 text-lg leading-relaxed" />
     </article>
   );
 }

@@ -17,7 +17,7 @@ export default async function PlansPage() {
   const { data } = await supabase
     .from("plans")
     .select(
-      "id, name, audience, billing_interval, meals_per_interval, allowance_unit, price_cents, is_active, subscriptions(count)",
+      "id, name, audience, billing_interval, meals_per_interval, allowance_unit, price_cents, is_active, subscriptions!subscriptions_plan_id_fkey(count)",
     )
     .is("archived_at", null)
     .order("sort_order");

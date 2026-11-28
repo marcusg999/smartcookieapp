@@ -53,7 +53,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
       .in("status", ["paid", "fulfilled", "invoiced", "partially_refunded"]),
     supabase
       .from("subscriptions")
-      .select("id, status, quantity, current_period_end, plans(name)")
+      .select("id, status, quantity, current_period_end, plans!subscriptions_plan_id_fkey(name)")
       .eq("household_id", id),
     supabase
       .from("customer_notes")

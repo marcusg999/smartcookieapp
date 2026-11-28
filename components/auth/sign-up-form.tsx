@@ -1,6 +1,7 @@
 "use client";
 
 import { School, Users } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { signUp } from "@/app/(auth)/actions";
@@ -164,6 +165,17 @@ export function SignUpForm({
           {pending ? t("creating") : t("create_account")}
         </Button>
       </form>
+      <p className="text-center text-xs text-muted-foreground">
+        {t("consent_prefix")}{" "}
+        <Link href="/terms" target="_blank" rel="noopener" className="underline">
+          {t("consent_terms")}
+        </Link>{" "}
+        {t("consent_and")}{" "}
+        <Link href="/privacy" target="_blank" rel="noopener" className="underline">
+          {t("consent_privacy")}
+        </Link>
+        . {t("consent_age")}
+      </p>
     </div>
   );
 }

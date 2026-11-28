@@ -6,6 +6,7 @@ import {
   FileText,
   History,
   LayoutDashboard,
+  LifeBuoy,
   MapPin,
   Percent,
   Rocket,
@@ -156,6 +157,15 @@ export default async function AdminConsoleLayout({ children }: LayoutProps<"/adm
             )}
           </ul>
         </nav>
+        <a
+          href="/admin/guide"
+          target="_blank"
+          rel="noopener"
+          className="mx-2 mb-2 flex items-center gap-3 rounded-md border-2 border-ink bg-[#fff4cf] px-3 py-2 text-sm font-semibold hover:shadow-ink-sm"
+        >
+          <LifeBuoy aria-hidden="true" className="size-4" />
+          How-to guide (PDF)
+        </a>
         <form action={signOut} className="hidden px-4 pb-4 lg:block">
           <p className="mb-2 truncate text-xs text-muted-foreground">{user.email}</p>
           <Button type="submit" variant="outline" size="sm" className="w-full">

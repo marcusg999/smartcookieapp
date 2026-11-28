@@ -25,7 +25,7 @@ A short path to a staging site Hannah can click through. The full production run
    ```
    The demo menu, families' households and orders stay (households become "closed", which is fine for a demo).
 4. Authentication → URL configuration: **Site URL** = your Netlify URL (e.g. `https://smartcookie-staging.netlify.app`); **Redirect URLs**: `https://smartcookie-staging.netlify.app/**`.
-5. Authentication → Hooks: enable **Custom Access Token** → `public.custom_access_token_hook`.
+5. Authentication → Hooks: enable **Custom Access Token** → `public.custom_access_token_hook`. **Required**: without it staff tokens carry no role, and every `/admin` page (including the authenticator setup) shows a blank page / "not found".
 6. Authentication → Settings: email confirmations on, minimum password 12 (letters + digits), leaked-password protection on, MFA (TOTP) on.
 7. Authentication → Email templates: paste the files from `supabase/templates/`.
 8. **Email for sign-up/magic links**: Supabase's built-in mailer only sends a couple of emails an hour. Either set up Resend SMTP (go-live §1), or for the demo create accounts in Authentication → Users → Add user (auto-confirm) and sign in with a password.
@@ -49,6 +49,23 @@ A short path to a staging site Hannah can click through. The full production run
    | `NEXT_PUBLIC_SENTRY_DSN`                                           | placeholder from `.env.example`, or a Sentry staging project                                            |
    | `CRON_SECRET`                                                      | 32+ random characters                                                                                   |
 
+   **Placeholder formats that pass the startup check** (staging demo without real services):
+
+   | Variable | Placeholder |
+   | --- | --- |
+   | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` / `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | `pk_test_dummy` / `sk_test_dummy` / `whsec_dummy` (payments run in mock mode) |
+   | `RESEND_API_KEY` | `re_dummy` (no app emails are sent) |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (Cloudflare's always-pass test key, exactly as written) |
+   | `TURNSTILE_SECRET_KEY` | `1x0000000000000000000000000000000AA` |
+   | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | `https://example.upstash.io` / `dummy` |
+   | `NEXT_PUBLIC_SENTRY_DSN` | `https://examplePublicKey@o0.ingest.us.sentry.io/0` |
+   | `SUPABASE_SECRET_KEY` | the real staging key (starts `sb_secret_` or `eyJ`) |
+
+   - Empty values fail the build: every variable needs a value.
+   - `NEXT_PUBLIC_*` values are baked in at build time: **redeploy** after changing one (a wrong Turnstile site key shows "Please complete the security check").
+   - Netlify's secret scanner fails the build when placeholder values appear in the output. While placeholders are used, add `SECRETS_SCAN_OMIT_KEYS` = `TURNSTILE_SECRET_KEY,UPSTASH_REDIS_REST_TOKEN,RESEND_API_KEY`. Remove it once real keys are set.
+   - "Site not found" on the Netlify URL means no deploy has succeeded yet.
+
 3. Stripe (test mode) → Developers → Webhooks → add `https://<netlify-url>/api/webhooks/stripe` with the events listed in go-live §2; copy the signing secret into `STRIPE_WEBHOOK_SECRET`; redeploy.
 4. **Scheduled jobs**: Netlify ignores `vercel.json`. `netlify/functions/cron-*.mts` are Netlify Scheduled Functions that call the job routes with `CRON_SECRET` (email worker every minute, school invoices and payment health daily). Check they appear under Logs → Functions after the first deploy. The database jobs (cutoff, reminders, auto-fill) run inside Supabase with `pg_cron`.
 5. Rate limits use Netlify's trusted `x-nf-client-connection-ip` header.
@@ -63,7 +80,13 @@ A short path to a staging site Hannah can click through. The full production run
 3. She signs in at `/sign-in`, is sent to set up her authenticator app (TOTP), and lands in `/admin`.
 4. Optional: a demo parent account (Add user, auto-confirm) to show ordering.
 
-## 4. Check before the demo
+## 4. Load or refresh the legal pages and guides
+
+- `pnpm db:bootstrap` (again) adds the new policy pages (Terms, Privacy, Automatic Renewal, Food Safety, School Terms, Accessibility, Cookies) and refreshes any that were never published. Pages the owner already published are left alone.
+- Admin → Content → Site text → **Legal details**: fill in the legal business name, mailing address and privacy email; every policy uses them.
+- The family how-to guide is served from `/guides/smart-cookie-family-guide.pdf`; the staff guide from `/admin/guide` (staff only).
+
+## 5. Check before the demo
 
 - `https://<netlify-url>/api/health` returns `{"ok":true,…}`.
 - Public site, `/menu`, `/plans`, `/sign-in` load.

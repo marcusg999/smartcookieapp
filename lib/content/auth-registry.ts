@@ -87,6 +87,15 @@ export const AUTH_CONTENT_GROUPS: ContentGroup[] = [
       ),
       t("auth.creating", "Creating your account…", "Button while creating"),
       t("auth.create_account", "Create account", "Create account button"),
+      t("auth.consent_prefix", "By creating an account, you agree to our", "Sign-up consent: start"),
+      t("auth.consent_terms", "Terms of Service", "Sign-up consent: terms link"),
+      t("auth.consent_and", "and acknowledge our", "Sign-up consent: middle"),
+      t("auth.consent_privacy", "Privacy Policy", "Sign-up consent: privacy link"),
+      t(
+        "auth.consent_age",
+        "You must be 18 or older and a parent, guardian or school representative.",
+        "Sign-up consent: who can sign up",
+      ),
     ],
   },
   {

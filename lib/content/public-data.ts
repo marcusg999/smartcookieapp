@@ -51,10 +51,21 @@ export const getPublishedTestimonials = unstable_cache(
   { tags: [TAGS.content], revalidate: 3600 },
 );
 
+export type FooterPage = {
+  slug: string;
+  title: string;
+  footer_group: "company" | "legal" | "hidden";
+  footer_order: number;
+};
+
 export const getPublishedPageSlugs = unstable_cache(
-  async (): Promise<{ slug: string; title: string }[]> => {
-    const { data } = await createPublicClient().from("pages_public").select("slug, title").order("title");
-    return (data ?? []) as { slug: string; title: string }[];
+  async (): Promise<FooterPage[]> => {
+    const { data } = await createPublicClient()
+      .from("pages_public")
+      .select("slug, title, footer_group, footer_order")
+      .order("footer_order")
+      .order("title");
+    return (data ?? []) as FooterPage[];
   },
   ["public-page-slugs"],
   { tags: [TAGS.pages], revalidate: 3600 },
