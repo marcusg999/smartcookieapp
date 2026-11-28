@@ -51,16 +51,15 @@ A short path to a staging site Hannah can click through. The full production run
 
    **Placeholder formats that pass the startup check** (staging demo without real services):
 
-   | Variable | Placeholder |
-   | --- | --- |
-   | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` / `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | `pk_test_dummy` / `sk_test_dummy` / `whsec_dummy` (payments run in mock mode) |
-   | `RESEND_API_KEY` | `re_dummy` (no app emails are sent) |
-   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (Cloudflare's always-pass test key, exactly as written) |
-   | `TURNSTILE_SECRET_KEY` | `1x0000000000000000000000000000000AA` |
-   | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | `https://example.upstash.io` / `dummy` |
-   | `NEXT_PUBLIC_SENTRY_DSN` | `https://examplePublicKey@o0.ingest.us.sentry.io/0` |
-   | `SUPABASE_SECRET_KEY` | the real staging key (starts `sb_secret_` or `eyJ`) |
-
+   | Variable                                                                             | Placeholder                                                                        |
+   | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+   | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` / `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | `pk_test_dummy` / `sk_test_dummy` / `whsec_dummy` (payments run in mock mode)      |
+   | `RESEND_API_KEY`                                                                     | `re_dummy` (no app emails are sent)                                                |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                                                     | `1x00000000000000000000AA` (Cloudflare's always-pass test key, exactly as written) |
+   | `TURNSTILE_SECRET_KEY`                                                               | `1x0000000000000000000000000000000AA`                                              |
+   | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                                | `https://example.upstash.io` / `dummy`                                             |
+   | `NEXT_PUBLIC_SENTRY_DSN`                                                             | `https://examplePublicKey@o0.ingest.us.sentry.io/0`                                |
+   | `SUPABASE_SECRET_KEY`                                                                | the real staging key (starts `sb_secret_` or `eyJ`)                                |
    - Empty values fail the build: every variable needs a value.
    - `NEXT_PUBLIC_*` values are baked in at build time: **redeploy** after changing one (a wrong Turnstile site key shows "Please complete the security check").
    - Netlify's secret scanner fails the build when placeholder values appear in the output. While placeholders are used, add `SECRETS_SCAN_OMIT_KEYS` = `TURNSTILE_SECRET_KEY,UPSTASH_REDIS_REST_TOKEN,RESEND_API_KEY`. Remove it once real keys are set.
