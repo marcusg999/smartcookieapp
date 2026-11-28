@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // pdfkit reads its font metrics from disk at runtime: keep it out of the bundle.
   serverExternalPackages: ["pdfkit"],
+  // The staff how-to guide is read from disk by app/admin/guide/route.ts.
+  outputFileTracingIncludes: { "/admin/guide": ["./docs/guides/smart-cookie-owner-guide.pdf"] },
   images: {
     // Menu photos and media come only from this project's Supabase Storage.
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL

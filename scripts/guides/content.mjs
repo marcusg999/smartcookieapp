@@ -1,0 +1,388 @@
+// Words for the two how-to guides. Each page is one "scene": the same
+// number, headline and line are used in the video scripts
+// (docs/guides/video-*.md), so the PDF and the animation stay in step.
+// Screens come from docs/guides/screens (scripts/guides/capture.cjs).
+
+export const family = {
+  file: "public/guides/smart-cookie-family-guide.pdf",
+  title: "Your Smart Cookie quick-start guide",
+  kicker: "For families",
+  coverLine: "Lunch, handled. Set up once, then order the whole week in a couple of minutes.",
+  coverShot: "f-home.jpg",
+  overview: {
+    title: "How it works",
+    steps: [
+      ["Create your account", "Google, Apple or email.", "sun"],
+      ["Add your kids", "Names, allergies and diets, once.", "mint"],
+      ["Pick the week's meals", "Tap a day, tap a meal.", "sky"],
+      ["Check allergies & pay", "One tap to confirm. Pay or use your plan.", "berry"],
+    ],
+  },
+  scenes: [
+    {
+      color: "sun",
+      title: "Create your account",
+      fun: ["Tip", "Add Smart Cookie to your phone's home screen and it opens like an app."],
+      line: "Tap Get started. Sign up with Google, Apple or your email and a password.",
+      shot: "f-signup.jpg",
+      tips: [
+        "Choose “I'm a parent” (or “I'm ordering for a school”).",
+        "Using email? Click the link we send to confirm it. It works for 10 minutes.",
+        "Use a password of at least 12 characters. A short sentence works well.",
+      ],
+    },
+    {
+      color: "mint",
+      title: "Set up your family",
+      fun: ["Good to know", "Kids never get accounts. Only grown-ups sign in."],
+      line: "Four quick steps you only do once: your household, your kids, delivery and your first plan choice.",
+      shot: "f-welcome.jpg",
+      tips: [
+        "Add each child's first name, last initial and grade or classroom.",
+        "Add a delivery address, or pick your child's school for drop-off.",
+        "You can change everything later from Account.",
+      ],
+    },
+    {
+      color: "berry",
+      title: "Add allergies & diets",
+      fun: ["Safety first", "Allergies you add here are checked on every meal, every week."],
+      line: "List every allergy for each child. Meals that contain them are blocked automatically.",
+      shot: "f-children.jpg",
+      tips: [
+        "Mark severe allergies as severe; they're flagged in red in the kitchen.",
+        "Add diets like vegetarian, and notes the kitchen should know.",
+        "Keep this up to date. You'll confirm it at every checkout.",
+      ],
+    },
+    {
+      color: "sky",
+      title: "Pick meals for the week",
+      fun: ["Cutoff", "Ordering closes before each week so Hannah can shop and cook fresh."],
+      line: "Choose a child, tap a day, then tap “Add” on the meals they'll love.",
+      shot: "f-meal.jpg",
+      tips: [
+        "Order by the cutoff shown at the top (usually Thursday 6pm).",
+        "Tap a meal to see ingredients and allergens.",
+        "Your cart bar at the bottom shows meals and the running total.",
+      ],
+    },
+    {
+      color: "berry",
+      title: "Allergy safety, built in",
+      fun: ["In the kitchen", "Your child's allergies are printed in red on their meal label."],
+      line: "If a meal contains something on your child's allergy list, it can't be added, and we tell you why.",
+      shot: "f-blocked.jpg",
+      tips: [
+        "“May contain” warnings are shown on every meal.",
+        "Our kitchen handles common allergens, so we never promise “allergen-free”.",
+        "Questions about an ingredient? Ask us before ordering.",
+      ],
+    },
+    {
+      color: "tangerine",
+      title: "Review & delivery",
+      fun: ["School drop-off", "Linked to a school? Meals arrive at the classroom."],
+      line: "Check each child's meals, add a discount code if you have one, then choose delivery or school drop-off.",
+      shot: "f-step1.jpg",
+      tips: [
+        "Free delivery over the amount shown in your zone.",
+        "Leave notes for the driver (gate code, cooler on the porch).",
+        "Totals are always calculated securely when you place the order.",
+      ],
+    },
+    {
+      color: "mint",
+      title: "Confirm allergies, then pay",
+      fun: ["Next time", "It's one tap: confirm, and you're done."],
+      line: "One last check: are these still correct for each child? Tap “Still correct”, then pay securely.",
+      shot: "f-step2.jpg",
+      tips: [
+        "Changed something? Tap Edit to update the child right there.",
+        "Pay by card, Apple Pay, Google Pay or Link. We never see your card number.",
+        "You'll get an email confirmation with every meal listed.",
+      ],
+    },
+    {
+      color: "lavender",
+      title: "Save with a plan (optional)",
+      fun: ["Cancel any time", "Online, in a few taps. No phone call needed."],
+      line: "Order à la carte each week, or choose a plan and your meals are included every week.",
+      shot: "f-subscription.jpg",
+      tips: [
+        "Plans renew automatically until you cancel. The price and terms are shown before you start.",
+        "Skip a week, pause, change or cancel online from your Plan page.",
+        "Forgot to order? Your plan can fill the week with favorites or chef's choice.",
+      ],
+    },
+    {
+      color: "sun",
+      title: "Next week takes seconds",
+      fun: ["Reminders", "Turn menu and cutoff emails on or off in Email preferences."],
+      line: "Tap “Repeat last week”, or fill the week with your kids' favorites.",
+      shot: "f-account.jpg",
+      tips: [
+        "Tap the heart on any meal to save it as a favorite.",
+        "We'll email you when the new menu is up and before the cutoff.",
+        "Sign in faster with a passkey (Face ID, Touch ID or your PIN).",
+      ],
+    },
+    {
+      color: "sky",
+      title: "Change, track & get help",
+      fun: ["Changed your mind?", "Edit an order right up until the cutoff."],
+      line: "See every order, change or cancel it before the cutoff, and manage your account and privacy.",
+      shot: "f-orders.jpg",
+      tips: [
+        "Cancel before the cutoff for a full refund. After it, we've already cooked.",
+        "Email preferences, passkeys and two-step sign-in are under Account.",
+        "Download your data or delete your account any time from Account → Privacy.",
+      ],
+    },
+  ],
+  closing: {
+    title: "We're here to help",
+    lines: [
+      "Questions about an order, an ingredient or your plan? Email us, or reply to any Smart Cookie email.",
+      "Policies are linked at the bottom of every page of the website, under Legal.",
+    ],
+    cards: [
+      ["Order", "This week's menu, your cart and checkout.", "sun"],
+      ["Kids", "Names, classrooms, allergies and diets.", "mint"],
+      ["Plan", "Start, skip, pause, change or cancel.", "lavender"],
+      ["Account", "Orders, email preferences, security and privacy.", "sky"],
+    ],
+    legal:
+      "Smart Cookie's kitchen handles common allergens. We list allergens on every meal but can't guarantee any meal is free of an allergen. Always check labels, and talk with your child's doctor about severe allergies.",
+  },
+};
+
+export const owner = {
+  file: "docs/guides/smart-cookie-owner-guide.pdf",
+  title: "Running Smart Cookie: the owner & staff guide",
+  kicker: "For the owner and staff",
+  coverLine: "Everything customers see, and everything the kitchen needs, from one place. No developer required.",
+  coverShot: "a-week.jpg",
+  overview: {
+    title: "Your week at a glance",
+    steps: [
+      ["Build & publish the menu", "Meals, prices, allergens, delivery days.", "sun"],
+      ["Families order", "Reminders go out automatically before the cutoff.", "sky"],
+      ["Cutoff → cook", "Cook list, allergy board, dietary roll-up.", "berry"],
+      ["Label, pack, deliver", "Labels, packing lists, delivery manifest.", "mint"],
+    ],
+  },
+  scenes: [
+    {
+      color: "berry",
+      title: "Sign in safely",
+      line: "Staff sign in with a password or link, then a 6-digit code from an authenticator app. Every time.",
+      shot: "a-mfa.jpg",
+      wide: true,
+      tips: [
+        "First sign-in: scan the QR code with 1Password, Google Authenticator or Authy.",
+        "Save your backup codes. Lost them? Account → Security → Generate new backup codes.",
+        "Sensitive changes (prices, refunds, staff roles) ask for a fresh code.",
+        "Admin sessions end after 30 minutes idle or 12 hours.",
+      ],
+    },
+    {
+      color: "sun",
+      title: "This Week: your home base",
+      line: "Meals this week, families and schools, who has paid, children with allergies, capacity, and every order.",
+      shot: "a-week.jpg",
+      wide: true,
+      tips: [
+        "Switch weeks with the date chips at the top.",
+        "Shortcuts jump to the cook list, allergy board, labels, packing and manifest.",
+        "Search orders by family, child or school.",
+      ],
+    },
+    {
+      color: "mint",
+      title: "Menu items & allergens",
+      line: "Add or edit a meal: name, photo, price, description, allergens, may-contain warnings and badges.",
+      shot: "a-menu.jpg",
+      wide: true,
+      tips: [
+        "Tick every allergen a meal contains. This is what blocks unsafe orders.",
+        "Add custom allergens, badges and categories under Menu.",
+        "Archive a meal instead of deleting it; past orders keep their details.",
+      ],
+    },
+    {
+      color: "sky",
+      title: "Weekly menus",
+      line: "Pick which meals run each week, set delivery days and the cutoff, then publish. Families are emailed.",
+      shot: "a-weeks.jpg",
+      wide: true,
+      tips: [
+        "Start from a template or copy a past week to save time.",
+        "Set a capacity per meal so it shows “sold out” instead of overbooking.",
+        "Drafts are private until you publish.",
+      ],
+    },
+    {
+      color: "tangerine",
+      title: "The cook list",
+      line: "After the cutoff, every meal for each day, totalled, with allergy-modified portions split out.",
+      shot: "a-cook.jpg",
+      wide: true,
+      tips: [
+        "Print it or download PDF / CSV.",
+        "“Allergy-modified” lines tell you how many to make safe for whom.",
+        "The dietary roll-up shows vegetarian and other diets at a glance.",
+      ],
+    },
+    {
+      color: "berry",
+      title: "The allergy board",
+      line: "Every child with an allergy who has a meal this week, in red, with a prep check for each meal.",
+      shot: "a-allergies.jpg",
+      wide: true,
+      tips: [
+        "Tick “Prep check” as each meal is made allergy-safe. Your name and time are recorded.",
+        "“Needs attention” shows conflicts if a meal or a child's profile changed after ordering.",
+        "Only the owner can approve an exception for a specific child and meal.",
+      ],
+    },
+    {
+      color: "lavender",
+      title: "Labels & packing",
+      line: "Print labels for Avery 5163 sheets, with allergens in red, reheating and use-by dates. Then pack by route.",
+      shot: "a-labels.jpg",
+      wide: true,
+      tips: [
+        "Labels can be printed for the whole week or a single day.",
+        "Packing lists group bags by school and by home delivery route.",
+        "The delivery manifest is the driver's list, in order.",
+      ],
+    },
+    {
+      color: "sun",
+      title: "Orders, payments & refunds",
+      line: "Find any order, see what's paid, and refund or credit a family if something went wrong.",
+      shot: "a-orders.jpg",
+      wide: true,
+      tips: [
+        "“Who has paid” lists unpaid family orders and school invoices.",
+        "Refunds go back to the card; credit is used on the next order.",
+        "Ops staff can refund up to their limit; bigger refunds need the owner.",
+      ],
+    },
+    {
+      color: "mint",
+      title: "Plans & prices",
+      line: "Create plans (meals per week, price, skips, rollover) without a developer. Change prices safely.",
+      shot: "a-plans.jpg",
+      wide: true,
+      tips: [
+        "A price change for current subscribers is emailed first and applies at their first renewal 14+ days later (California law).",
+        "Set whether unused meals roll over, and the maximum.",
+        "Retire a plan to stop new sign-ups; existing families keep it.",
+      ],
+    },
+    {
+      color: "sky",
+      title: "Schools",
+      line: "Approve new schools, set their terms, manage classrooms and standing orders, and invoice monthly.",
+      shot: "a-schools.jpg",
+      wide: true,
+      tips: [
+        "Accounts receivable shows what each school owes and how overdue.",
+        "Invoices are created automatically each month; schools pay by card or ACH.",
+        "School staff see only their own children, classrooms and allergies.",
+      ],
+    },
+    {
+      color: "tangerine",
+      title: "Website words & pictures",
+      line: "Every word customers see lives in Content. Edit, preview, then publish.",
+      shot: "a-content.jpg",
+      wide: true,
+      tips: [
+        "Site text: headlines, buttons, the sign-in pages, the footer and more.",
+        "Media: upload photos (JPEG, PNG, WebP, AVIF, up to 8 MB).",
+        "FAQs and testimonials have their own editors.",
+      ],
+    },
+    {
+      color: "berry",
+      title: "Policies & legal pages",
+      line: "Terms, Privacy, Automatic Renewal, Refunds, Allergy, Food Safety, School Terms, Accessibility and Cookies.",
+      shot: "a-pages.jpg",
+      wide: true,
+      tips: [
+        "Fill in Content → Legal details (legal name, mailing address, email) once; every policy uses them.",
+        "Choose which footer column each page appears in.",
+        "Have a California lawyer review the policies before launch.",
+      ],
+    },
+    {
+      color: "lavender",
+      title: "Emails",
+      line: "Edit the wording of every email: confirmations, reminders, plan notices and school invoices.",
+      shot: "a-emails.jpg",
+      wide: true,
+      tips: [
+        "Preview with sample data and send yourself a test.",
+        "Security and payment emails always send; menu and reminder emails respect opt-outs.",
+        "Fill-in fields like {{first_name}} are listed beside the editor.",
+      ],
+    },
+    {
+      color: "sun",
+      title: "Settings, zones & discounts",
+      line: "Business details, cutoffs, fees, delivery zones and ZIP codes, discount codes, labels and email timing.",
+      shot: "a-settings.jpg",
+      wide: true,
+      tips: [
+        "Pause ordering with one switch (and a message for families).",
+        "Delivery zones set ZIP codes, days, windows, fees and free-delivery amounts.",
+        "Changing tax or payout settings asks for a fresh code.",
+      ],
+    },
+    {
+      color: "mint",
+      title: "Staff & roles",
+      line: "Invite staff and choose their role. Only the owner can grant or remove roles.",
+      shot: "a-staff.jpg",
+      wide: true,
+      tips: [
+        "Kitchen: cook list, labels, packing and allergies. No prices or payments.",
+        "Ops: orders, customers, schools, delivery and refunds up to a limit.",
+        "Owner: everything. There must always be at least one owner.",
+      ],
+    },
+    {
+      color: "sky",
+      title: "Pilot & audit log",
+      line: "Invite founding families with codes, watch the pilot numbers, and see who changed what, when.",
+      shot: "a-audit.jpg",
+      wide: true,
+      tips: [
+        "Pilot: create invite codes and read family feedback.",
+        "The audit log records every admin change. No one can edit or delete it.",
+        "Customer data export and account deletion are built in (California privacy).",
+      ],
+    },
+  ],
+  closing: {
+    title: "Weekly checklist",
+    lines: [
+      "Mon–Tue: build next week's menu (copy a week or use a template) and publish it.",
+      "Wed: check capacity and sold-out meals; answer questions.",
+      "Thu, after the cutoff: open the cook list, allergy board and dietary roll-up; shop.",
+      "Cook day: tick prep checks, print labels, pack by route, hand the driver the manifest.",
+      "After delivery: mark the week fulfilled; check “Who has paid” and Pilot feedback.",
+    ],
+    cards: [
+      ["Kitchen staff", "Cook list, allergy board, labels, packing. No prices or payments.", "mint"],
+      ["Ops staff", "Orders, customers, schools, delivery, refunds up to a limit.", "sky"],
+      ["Owner", "Everything, including prices, plans, staff roles and settings.", "berry"],
+      ["Need more detail?", "The written Owner guide walks through every screen step by step.", "sun"],
+    ],
+    legal:
+      "This guide shows demo data. Keep your authenticator and backup codes private, never share your sign-in, and never let anyone else use your staff account.",
+  },
+};

@@ -129,7 +129,7 @@ test("kitchen staff see the week and the cook list, but no prices, payment or co
   await expect(main).not.toContainText("9 Kitchen Test Rd");
 
   await page.goto(`/admin/kitchen?week=${fam.week.id}`);
-  await expect(page.getByRole("heading", { name: "Cook list" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cook list", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Baked mac & cheese" }).first()).toBeVisible();
   await expect(page.locator("main")).not.toContainText("$");
 

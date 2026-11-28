@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { useAuthCopy } from "./auth-copy";
 
 /**
  * Passkey sign-in (WebAuthn, native Supabase Auth API). Discoverable
@@ -13,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
  */
 export function PasskeySignIn({ next }: { next?: string }) {
   const router = useRouter();
+  const t = useAuthCopy();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -23,7 +25,7 @@ export function PasskeySignIn({ next }: { next?: string }) {
     const { error: signInError } = await supabase.auth.signInWithPasskey();
     setPending(false);
     if (signInError) {
-      setError("Passkey sign-in didn't complete. Try again, or use another method.");
+      setError(t("passkey_failed"));
       return;
     }
     // The session cookie is set; let the server pick the right home page.
@@ -35,7 +37,7 @@ export function PasskeySignIn({ next }: { next?: string }) {
     <div className="space-y-2">
       <Button type="button" variant="secondary" className="w-full" onClick={signIn} disabled={pending}>
         <KeyRound aria-hidden="true" />
-        {pending ? "Waiting for your passkey…" : "Sign in with a passkey"}
+        {pending ? t("passkey_waiting") : t("passkey_button")}
       </Button>
       {error ? (
         <p role="alert" className="text-sm text-destructive">

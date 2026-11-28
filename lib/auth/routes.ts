@@ -10,6 +10,7 @@ const FAMILY_PROTECTED = [
   "/subscription",
   "/children",
   "/welcome",
+  "/pilot-code",
 ];
 
 function under(pathname: string, base: string): boolean {

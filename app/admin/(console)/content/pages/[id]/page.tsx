@@ -25,6 +25,8 @@ export default async function EditPage({ params }: PageProps<"/admin/content/pag
           seo_title: page?.seo_title ?? "",
           seo_description: page?.seo_description ?? "",
           og_image: page?.og_image ?? "",
+          footer_group: (page?.footer_group as "company" | "legal" | "hidden" | undefined) ?? "company",
+          footer_order: page?.footer_order ?? 0,
           body: page?.body_draft ?? null,
           is_published: page?.is_published ?? false,
         }}

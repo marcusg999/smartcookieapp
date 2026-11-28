@@ -5,15 +5,19 @@ import { PasskeySignIn } from "@/components/auth/passkey-sign-in";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { safeNext } from "@/lib/auth/redirect";
+import { getContent } from "@/lib/content/content";
 
-export const metadata = { title: "Sign in" };
+export async function generateMetadata() {
+  return { title: (await getContent()).text("auth.signin_title") };
+}
 
+// ?reason= / ?error= → the CMS notice to show.
 const NOTICES: Record<string, string> = {
-  idle: "You were signed out after 30 minutes of inactivity.",
-  expired: "Your admin session reached its 12-hour limit. Please sign in again.",
-  link: "That link is invalid or has expired. Request a new one below.",
-  oauth: "That sign-in didn't complete. Please try again.",
-  missing_code: "That sign-in didn't complete. Please try again.",
+  idle: "auth.notice_idle",
+  expired: "auth.notice_expired",
+  link: "auth.notice_link",
+  oauth: "auth.notice_oauth",
+  missing_code: "auth.notice_oauth",
 };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
@@ -21,15 +25,16 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   const nextParam = typeof params.next === "string" ? safeNext(params.next, "") : "";
   const noticeKey =
     (typeof params.reason === "string" && params.reason) || (typeof params.error === "string" && params.error) || "";
-  const notice = NOTICES[noticeKey];
+  const c = await getContent();
+  const notice = NOTICES[noticeKey] ? c.text(NOTICES[noticeKey]!) : "";
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>
-          <h1 className="text-2xl font-semibold">Sign in</h1>
+          <h1 className="text-2xl font-semibold">{c.text("auth.signin_title")}</h1>
         </CardTitle>
-        <CardDescription>Welcome back to Smart Cookie.</CardDescription>
+        <CardDescription>{c.text("auth.signin_subtitle")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {notice ? (
@@ -41,17 +46,17 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <PasskeySignIn next={nextParam || undefined} />
         <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
           <span className="h-px flex-1 bg-border" />
-          or with email
+          {c.text("auth.or_email")}
           <span className="h-px flex-1 bg-border" />
         </div>
         <SignInForm next={nextParam || undefined} />
         <p className="text-center text-sm text-muted-foreground">
-          New to Smart Cookie?{" "}
+          {c.text("auth.new_here")}{" "}
           <Link
             href="/sign-up"
             className="font-medium text-ink underline decoration-orange decoration-[3px] underline-offset-4 hover:decoration-ink"
           >
-            Create an account
+            {c.text("auth.create_account_link")}
           </Link>
         </p>
       </CardContent>

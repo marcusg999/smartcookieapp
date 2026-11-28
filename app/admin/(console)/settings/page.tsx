@@ -44,6 +44,7 @@ export default async function SettingsPage() {
     email_settings: {
       cutoff_reminder_hours: Number(email.cutoff_reminder_hours ?? 24),
       renewal_reminder_days: Number(email.renewal_reminder_days ?? 3),
+      price_change_notice_days: Number(email.price_change_notice_days ?? 14),
       postal_address: String(email.postal_address ?? ""),
       reply_to: String(email.reply_to ?? ""),
     },

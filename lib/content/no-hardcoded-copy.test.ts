@@ -13,6 +13,8 @@ const ROOTS = [
   "app/(marketing)",
   "app/(family)",
   "app/(school)",
+  "app/(auth)",
+  "components/auth",
   "components/family",
   "components/marketing",
   "components/school",

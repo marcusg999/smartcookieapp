@@ -16,6 +16,8 @@ import { getPublicPlans, getPublishedFaqs, getPublishedTestimonials } from "@/li
 import { describePlan } from "@/lib/family/plan-copy";
 import { stepsSchema } from "@/lib/content/schemas";
 import { getPublishedWeeks } from "@/lib/menu/queries";
+import { GuideCard } from "@/components/marketing/guide-card";
+import { safeHref } from "@/lib/validation/rich-text";
 
 // Every word on this page comes from the CMS (content_blocks), edited in
 // /admin/content. Layout and illustrations stay in code.
@@ -215,6 +217,13 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+          <GuideCard
+            className="mt-10 md:mx-auto md:max-w-3xl"
+            title={c.text("guide.home_title")}
+            body={c.text("guide.home_body")}
+            cta={c.text("guide.home_cta")}
+            href={safeHref(c.text("guide.file"))}
+          />
         </div>
       </section>
 

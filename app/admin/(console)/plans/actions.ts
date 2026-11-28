@@ -6,13 +6,7 @@ import { z } from "zod";
 import { adminAction, check, OWNER } from "@/lib/admin/action";
 import { slugify } from "@/lib/admin/slug";
 import { TAGS } from "@/lib/content/content";
-import {
-  archivePrices,
-  createPrice,
-  ensureProduct,
-  moveSubscriptionsToPrice,
-  planRecurring,
-} from "@/lib/stripe/server";
+import { archivePrices, createPrice, ensureProduct, planRecurring } from "@/lib/stripe/server";
 import { richTextSchema } from "@/lib/validation/rich-text";
 
 const planSchema = z.object({
@@ -120,19 +114,19 @@ export async function savePlan(input: PlanInput) {
         }
       }
 
+      // California ARL: existing subscribers are emailed now, and the new price
+      // only applies at their first renewal at least N days away (Settings → Email).
+      // The daily subscriptions job switches them in Stripe then.
       let moved = 0;
       if (existing && priceId && existing_subscribers === "move_at_renewal") {
-        const subs = check(
-          await supabase
-            .from("subscriptions")
-            .select("stripe_subscription_id")
-            .eq("plan_id", id)
-            .in("status", ["active", "trialing", "past_due"]),
-        );
-        moved = await moveSubscriptionsToPrice(
-          subs.map((s) => s.stripe_subscription_id).filter((s): s is string => !!s),
-          priceId,
-        );
+        moved = check(
+          await supabase.rpc("schedule_plan_price_change", {
+            p_plan: id,
+            p_price_id: priceId,
+            p_old_cents: existing.price_cents as number,
+            p_new_cents: data.price_cents,
+          }),
+        ) as number;
       }
       revalidatePath("/admin/plans");
       const message = stripeWarning
@@ -141,7 +135,7 @@ export async function savePlan(input: PlanInput) {
           ? "Plan saved."
           : existing
             ? existing_subscribers === "move_at_renewal"
-              ? `Saved. ${moved} subscriber(s) will move to the new price at their next renewal (no mid-period charges).`
+              ? `Saved. ${moved} subscriber(s) were emailed about the new price. It applies at each one's first renewal after the notice period.`
               : "Saved. New sign-ups get the new price; existing subscribers keep their old price."
             : "Plan created.";
       return { auditEntity: { type: "plan", id }, result: { ok: true, data: { id }, message } };

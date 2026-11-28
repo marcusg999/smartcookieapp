@@ -73,7 +73,7 @@ export default async function OrderPage({ searchParams }: PageProps<"/order">) {
   ]);
   const allowance = sub ? await getAllowance(sub.id, week.id) : null;
   const skipped = allowance?.skipped ?? false;
-  const plan = toPlanAllowance(sub, skipped);
+  const plan = toPlanAllowance(sub, skipped, allowance?.rolled_over_in ?? 0);
 
   const supabase = await createClient();
   let editing: { id: string; number: string } | null = null;

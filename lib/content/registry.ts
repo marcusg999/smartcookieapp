@@ -4,6 +4,7 @@
  * (seeded in supabase/bootstrap.sql, edited in /admin/content); this registry only
  * describes each key so the admin can group and label them.
  */
+import { AUTH_CONTENT_GROUPS } from "./auth-registry.ts";
 import { EMAIL_CONTENT_GROUPS } from "./email-registry.ts";
 import { PILOT_CONTENT_GROUPS } from "./pilot-registry.ts";
 import { SCHOOL_CONTENT_GROUPS } from "./school-registry.ts";
@@ -835,6 +836,55 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         default:
           "Allergen information is listed on every meal. We take allergies seriously, but our kitchen handles common allergens, so we never promise \u201callergen-free\u201d.",
       },
+      t("footer.explore_heading", "Explore", "Heading above site links"),
+      t("footer.company_heading", "Company", "Heading above About and other pages"),
+      t("footer.legal_heading", "Legal", "Heading above the policies"),
+      t("footer.guide_link", "How-to guide (PDF)", "Link to the family guide"),
+      t(
+        "footer.copyright",
+        "© {year} {legal_name}. All rights reserved.",
+        "Copyright line (use {year} and {legal_name})",
+      ),
+      t(
+        "footer.not_medical",
+        "Meals are not a substitute for medical or dietary advice. Talk to your child's doctor about allergies and special diets.",
+        "Small print under the copyright",
+      ),
+    ],
+  },
+  {
+    id: "legal_details",
+    label: "Legal details (used in policies)",
+    items: [
+      t("legal.legal_name", "[Business legal name]", "Business legal name ({{legal_name}})"),
+      t("legal.mailing_address", "[Mailing address]", "Mailing address ({{mailing_address}})"),
+      t(
+        "legal.contact_email",
+        "[email]",
+        "Email for legal and privacy requests, if different from the contact email ({{contact_email}})",
+      ),
+      t("legal.contact_phone", "", "Phone, if different from the contact phone ({{contact_phone}})"),
+    ],
+  },
+  {
+    id: "guides",
+    label: "How-to guides",
+    items: [
+      t("guide.home_title", "New here? Start with the 2-minute guide", "Home: guide heading"),
+      t(
+        "guide.home_body",
+        "How to set up your kids, order for the week, pay or start a plan, and change things later. Colorful, short and printable.",
+        "Home: guide text",
+      ),
+      t("guide.home_cta", "Download the family guide (PDF)", "Home: guide button"),
+      t("guide.welcome_title", "Your quick-start guide", "Welcome page: guide heading"),
+      t(
+        "guide.welcome_body",
+        "Everything you need for your first order, in a few colorful pages.",
+        "Welcome page: guide text",
+      ),
+      t("guide.welcome_cta", "Open the guide (PDF)", "Welcome page: guide button"),
+      t("guide.file", "/guides/smart-cookie-family-guide.pdf", "Family guide file (a path from the site)"),
     ],
   },
   {
@@ -870,6 +920,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
   ...SCHOOL_CONTENT_GROUPS,
   ...EMAIL_CONTENT_GROUPS,
   ...PILOT_CONTENT_GROUPS,
+  ...AUTH_CONTENT_GROUPS,
 ];
 
 export const CONTENT_KEYS: string[] = CONTENT_GROUPS.flatMap((g) => g.items.map((i) => i.key));

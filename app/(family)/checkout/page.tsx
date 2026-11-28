@@ -105,7 +105,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
     getSubscription(household.id),
   ]);
   const allowance = sub ? await getAllowance(sub.id, week.id) : null;
-  const plan = toPlanAllowance(sub, allowance?.skipped ?? false);
+  const plan = toPlanAllowance(sub, allowance?.skipped ?? false, allowance?.rolled_over_in ?? 0);
   const usedElsewhere = await getUsedElsewhere(household.id, week.id, plan, cart.replacesOrderId);
   const zones = await Promise.all(addresses.map((a) => getZoneForZip(a.zip)));
 

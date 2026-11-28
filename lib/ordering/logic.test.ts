@@ -68,6 +68,47 @@ describe("priceCart (mirrors _write_family_order)", () => {
   });
 });
 
+describe("rolled-over meals (mirror _write_family_order)", () => {
+  const plan = {
+    mealsPerInterval: 3,
+    snacksPerInterval: 0,
+    includesSnacks: false,
+    interval: "week" as const,
+    unit: "per_child" as const,
+  };
+  const line = (childId: string, quantity: number, menuItemId = "pasta") => ({
+    childId,
+    menuItemId,
+    deliveryDate: "2031-01-06",
+    quantity,
+  });
+
+  it("covers meals beyond a child's weekly share from the rollover, for any child", () => {
+    const t = priceCart({ lines: [line("a", 5)], meals, plan: { ...plan, bonusMeals: 1 } });
+    expect(t.lines[0]!.coveredQty).toBe(4); // 3 share + 1 rolled over
+    expect(t.subtotalCents).toBe(900);
+  });
+
+  it("subtracts rollover already used by the household's other orders", () => {
+    const t = priceCart({
+      lines: [line("b", 4)],
+      meals,
+      plan: { ...plan, bonusMeals: 2 },
+      usedElsewhere: { meals: { a: 4 } }, // child a used 1 meal beyond their share elsewhere
+    });
+    expect(t.lines[0]!.coveredQty).toBe(4); // 3 share + the 1 rollover left
+  });
+
+  it("never applies rollover to snacks or skipped weeks", () => {
+    expect(
+      priceCart({ lines: [line("a", 2, "cookie")], meals, plan: { ...plan, bonusMeals: 5 } }).lines[0]!.coveredQty,
+    ).toBe(0);
+    expect(
+      priceCart({ lines: [line("a", 2)], meals, plan: { ...plan, skipped: true, bonusMeals: 5 } }).lines[0]!.coveredQty,
+    ).toBe(0);
+  });
+});
+
 describe("allowance math", () => {
   const plan = {
     mealsPerInterval: 2,

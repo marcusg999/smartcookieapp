@@ -6,6 +6,8 @@ import { HalftoneDefs } from "@/components/art/cartoons";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { getContent } from "@/lib/content/content";
+import { legalVars } from "@/lib/content/legal";
+import { safeHref } from "@/lib/validation/rich-text";
 import { getPublishedPageSlugs } from "@/lib/content/public-data";
 import { getPublicSettings } from "@/lib/content/settings";
 import { getUser, homeFor } from "@/lib/auth/guards";
@@ -24,6 +26,25 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
     { href: "/plans", label: c.text("nav.plans") },
     { href: "/schools", label: c.text("nav.schools") },
     { href: "/faq", label: c.text("nav.faq") },
+  ];
+  const legal = legalVars((k) => c.text(k), settings, null);
+  const guideHref = safeHref(c.text("guide.file"));
+  const columns = [
+    {
+      id: "explore",
+      heading: c.text("footer.explore_heading"),
+      links: [...nav, ...(guideHref ? [{ href: guideHref, label: c.text("footer.guide_link") }] : [])],
+    },
+    {
+      id: "company",
+      heading: c.text("footer.company_heading"),
+      links: pages.filter((p) => p.footer_group === "company").map((p) => ({ href: `/${p.slug}`, label: p.title })),
+    },
+    {
+      id: "legal",
+      heading: c.text("footer.legal_heading"),
+      links: pages.filter((p) => p.footer_group === "legal").map((p) => ({ href: `/${p.slug}`, label: p.title })),
+    },
   ];
   const social = Object.entries(settings?.social_links ?? {}).filter(
     ([, url]) => typeof url === "string" && url.startsWith("https://"),
@@ -84,52 +105,74 @@ export default async function MarketingLayout({ children }: LayoutProps<"/">) {
         </main>
       </ViewTransition>
       <footer className="border-t-2 border-ink bg-ink text-paper">
-        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-10 sm:grid-cols-12">
-          <div className="flex items-center gap-4 sm:col-span-5">
-            <Image
-              src="/brand/logo-192.webp"
-              alt=""
-              width={192}
-              height={192}
-              className="wobble-hover size-24 rotate-[-6deg] drop-shadow-[4px_4px_0_var(--orange)]"
-            />
-            <p className="font-display text-3xl leading-tight italic">{settings?.business_name ?? "Smart Cookie"}</p>
-          </div>
-          <div className="space-y-2 text-sm text-paper/85 sm:col-span-7">
-            <p>{c.text("footer.tagline")}</p>
-            <p>{c.text("footer.allergen_note")}</p>
-            {settings?.contact_email || settings?.contact_phone ? (
-              <p className="flex flex-wrap gap-x-4">
-                {settings.contact_email ? (
-                  <a className="underline" href={`mailto:${settings.contact_email}`}>
-                    {settings.contact_email}
-                  </a>
-                ) : null}
-                {settings.contact_phone ? <span>{settings.contact_phone}</span> : null}
-              </p>
-            ) : null}
-            {pages.length ? (
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2">
-                {[...nav.slice(2), ...pages.map((p) => ({ href: `/${p.slug}`, label: p.title }))].map((item) => (
-                  <li key={item.href}>
-                    <Link className="underline decoration-orange underline-offset-4" href={item.href}>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {social.length ? (
-              <ul className="flex flex-wrap gap-x-4">
-                {social.map(([name, url]) => (
-                  <li key={name}>
-                    <a className="capitalize underline" href={url} rel="noopener noreferrer" target="_blank">
-                      {name}
+        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:grid-cols-12">
+          <div className="space-y-4 sm:col-span-5">
+            <div className="flex items-center gap-4">
+              <Image
+                src="/brand/logo-192.webp"
+                alt=""
+                width={192}
+                height={192}
+                className="wobble-hover size-24 rotate-[-6deg] drop-shadow-[4px_4px_0_var(--orange)]"
+              />
+              <p className="font-display text-3xl leading-tight italic">{settings?.business_name ?? "Smart Cookie"}</p>
+            </div>
+            <div className="space-y-2 text-sm text-paper/85">
+              <p>{c.text("footer.tagline")}</p>
+              <p>{c.text("footer.allergen_note")}</p>
+              {settings?.contact_email || settings?.contact_phone ? (
+                <p className="flex flex-wrap gap-x-4">
+                  {settings.contact_email ? (
+                    <a className="underline" href={`mailto:${settings.contact_email}`}>
+                      {settings.contact_email}
                     </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+                  ) : null}
+                  {settings.contact_phone ? <span>{settings.contact_phone}</span> : null}
+                </p>
+              ) : null}
+              {social.length ? (
+                <ul className="flex flex-wrap gap-x-4">
+                  {social.map(([name, url]) => (
+                    <li key={name}>
+                      <a className="capitalize underline" href={url} rel="noopener noreferrer" target="_blank">
+                        {name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </div>
+          {columns.map((col) =>
+            col.links.length ? (
+              <nav key={col.id} aria-label={col.heading} className="text-sm sm:col-span-2 lg:col-span-2">
+                <h2 className="mb-2 font-display text-lg text-orange">{col.heading}</h2>
+                <ul className="space-y-1.5">
+                  {col.links.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        className="text-paper/90 underline decoration-orange underline-offset-4 hover:text-paper"
+                        href={item.href}
+                        {...(item.href.endsWith(".pdf") ? { target: "_blank", rel: "noopener" } : {})}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ) : null,
+          )}
+        </div>
+        <div className="border-t border-paper/20">
+          <div className="mx-auto w-full max-w-6xl space-y-1 px-4 py-4 text-xs text-paper/70">
+            <p>
+              {c.text("footer.copyright", {
+                year: String(new Date().getFullYear()),
+                legal_name: legal.legal_name,
+              })}
+            </p>
+            <p>{c.text("footer.not_medical")}</p>
           </div>
         </div>
       </footer>

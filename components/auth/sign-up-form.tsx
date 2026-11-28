@@ -1,6 +1,7 @@
 "use client";
 
 import { School, Users } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { signUp } from "@/app/(auth)/actions";
@@ -14,6 +15,7 @@ import { FieldError, FormMessage } from "./form-message";
 import { OAuthButtons } from "./oauth-buttons";
 import { PasswordStrengthMeter } from "./password-strength-meter";
 import { Turnstile } from "./turnstile";
+import { useAuthCopy } from "./auth-copy";
 
 export function SignUpForm({
   pilotMode = false,
@@ -24,6 +26,7 @@ export function SignUpForm({
   initialType?: "parent" | "school";
   initialCode?: string;
 }) {
+  const t = useAuthCopy();
   const [accountType, setAccountType] = useState<"parent" | "school">(initialType);
   const [organizationName, setOrganizationName] = useState("");
   const [password, setPassword] = useState("");
@@ -35,12 +38,12 @@ export function SignUpForm({
   return (
     <div className="space-y-6">
       <fieldset className="space-y-2">
-        <legend className="mb-2 text-sm font-medium">Who are you ordering for?</legend>
+        <legend className="mb-2 text-sm font-medium">{t("who_question")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {(
             [
-              { value: "parent", label: "I'm a parent", icon: Users },
-              { value: "school", label: "I'm ordering for a school", icon: School },
+              { value: "parent", label: t("type_parent"), icon: Users },
+              { value: "school", label: t("type_school"), icon: School },
             ] as const
           ).map(({ value, label, icon: Icon }) => (
             <label
@@ -67,7 +70,7 @@ export function SignUpForm({
 
       {accountType === "school" ? (
         <div className="space-y-2">
-          <Label htmlFor="organizationName">School name</Label>
+          <Label htmlFor="organizationName">{t("school_name")}</Label>
           <Input
             id="organizationName"
             name="organizationName"
@@ -79,21 +82,21 @@ export function SignUpForm({
             maxLength={120}
           />
           <p id="organizationName-help" className="text-sm text-muted-foreground">
-            We review new schools before school ordering opens.
+            {t("school_help")}
           </p>
           <FieldError id="organizationName-error" message={errors?.organizationName} />
         </div>
       ) : null}
 
       <OAuthButtons
-        label="Sign up"
+        label={t("signup_verb")}
         accountType={accountType}
         organizationName={accountType === "school" ? organizationName : undefined}
       />
 
       <div className="flex items-center gap-3 text-xs text-muted-foreground uppercase">
         <span className="h-px flex-1 bg-border" />
-        or with email
+        {t("or_email")}
         <span className="h-px flex-1 bg-border" />
       </div>
 
@@ -101,7 +104,7 @@ export function SignUpForm({
         <input type="hidden" name="accountType" value={accountType} />
         {pilotMode ? (
           <div className="space-y-2 rounded-xl border-2 border-ink bg-orange-tint p-3">
-            <Label htmlFor="pilotCode">Invite code</Label>
+            <Label htmlFor="pilotCode">{t("invite_code")}</Label>
             <Input
               id="pilotCode"
               name="pilotCode"
@@ -114,17 +117,17 @@ export function SignUpForm({
               aria-describedby="pilotCode-help pilotCode-error"
             />
             <p id="pilotCode-help" className="text-sm text-muted-foreground">
-              We&apos;re in a small pilot right now. Enter the code from your invitation.
+              {t("invite_help")}
             </p>
             <FieldError id="pilotCode-error" message={errors?.pilotCode} />
           </div>
         ) : null}
         <div className="space-y-2">
-          <Label htmlFor="fullName">Your name</Label>
+          <Label htmlFor="fullName">{t("your_name")}</Label>
           <Input id="fullName" name="fullName" autoComplete="name" maxLength={120} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("email")}</Label>
           <Input
             id="email"
             name="email"
@@ -137,7 +140,7 @@ export function SignUpForm({
           <FieldError id="email-error" message={errors?.email} />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password">{t("password")}</Label>
           <Input
             id="password"
             name="password"
@@ -151,7 +154,7 @@ export function SignUpForm({
             aria-describedby="password-help password-strength password-error"
           />
           <p id="password-help" className="text-sm text-muted-foreground">
-            At least {MIN_PASSWORD_LENGTH} characters. A short sentence works well.
+            {t("password_help", { count: MIN_PASSWORD_LENGTH })}
           </p>
           <PasswordStrengthMeter id="password-strength" password={password} />
           <FieldError id="password-error" message={errors?.password} />
@@ -159,9 +162,20 @@ export function SignUpForm({
         <Turnstile action="sign_up" />
         <FormMessage state={state} />
         <Button type="submit" className="w-full" disabled={pending}>
-          {pending ? "Creating your account…" : "Create account"}
+          {pending ? t("creating") : t("create_account")}
         </Button>
       </form>
+      <p className="text-center text-xs text-muted-foreground">
+        {t("consent_prefix")}{" "}
+        <Link href="/terms" target="_blank" rel="noopener" className="underline">
+          {t("consent_terms")}
+        </Link>{" "}
+        {t("consent_and")}{" "}
+        <Link href="/privacy" target="_blank" rel="noopener" className="underline">
+          {t("consent_privacy")}
+        </Link>
+        . {t("consent_age")}
+      </p>
     </div>
   );
 }

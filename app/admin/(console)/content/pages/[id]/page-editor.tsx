@@ -22,6 +22,8 @@ type P = {
   seo_title: string;
   seo_description: string;
   og_image: string;
+  footer_group: "company" | "legal" | "hidden";
+  footer_order: number;
   body: RichNode | null;
   is_published: boolean;
 };
@@ -59,7 +61,35 @@ export function PageEditor({ page }: { page: P }) {
           <Input id="pg-slug" value={p.slug} maxLength={80} onChange={(e) => set("slug", e.target.value)} />
         </div>
       </Field>
-      <Field id="pg-body" label="Page content">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field id="pg-footer" label="Footer link" help="Policies go in the Legal column.">
+          <select
+            id="pg-footer"
+            value={p.footer_group}
+            onChange={(e) => set("footer_group", e.target.value as P["footer_group"])}
+            className="h-10 w-full rounded-md border-2 border-ink bg-card px-3"
+          >
+            <option value="company">Company column</option>
+            <option value="legal">Legal column</option>
+            <option value="hidden">Not in the footer</option>
+          </select>
+        </Field>
+        <Field id="pg-order" label="Order in the column" help="Lower numbers come first.">
+          <Input
+            id="pg-order"
+            type="number"
+            min={0}
+            max={99}
+            value={p.footer_order}
+            onChange={(e) => set("footer_order", Number(e.target.value) || 0)}
+          />
+        </Field>
+      </div>
+      <Field
+        id="pg-body"
+        label="Page content"
+        help="You can use {{legal_name}}, {{business_name}}, {{contact_email}}, {{contact_phone}}, {{mailing_address}} and {{effective_date}}; they fill in automatically."
+      >
         <RichTextEditor id="pg-body" label="Page content" value={p.body} onChange={(d) => set("body", d)} />
       </Field>
       <details className="rounded-xl border-2 border-ink/40 p-3">

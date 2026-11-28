@@ -1,13 +1,16 @@
 "use client";
 
-import { passwordStrength } from "@/lib/auth/password";
+import { MIN_PASSWORD_LENGTH, passwordStrength } from "@/lib/auth/password";
 import { cn } from "@/lib/utils";
+
+import { useAuthCopy } from "./auth-copy";
 
 const COLORS = ["bg-destructive", "bg-destructive", "bg-chart-3", "bg-chart-2", "bg-chart-2"];
 
 export function PasswordStrengthMeter({ password, id }: { password: string; id: string }) {
+  const t = useAuthCopy();
   if (!password) return null;
-  const { score, label, hints } = passwordStrength(password);
+  const { score, codes } = passwordStrength(password);
   return (
     <div id={id} className="space-y-1" aria-live="polite">
       <div className="flex gap-1" aria-hidden="true">
@@ -16,8 +19,8 @@ export function PasswordStrengthMeter({ password, id }: { password: string; id: 
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        Strength: <span className="font-medium text-foreground">{label}</span>
-        {hints[0] ? ` · ${hints[0]}` : ""}
+        {t("strength_label")} <span className="font-medium text-foreground">{t(`strength_${score}`)}</span>
+        {codes[0] ? ` · ${t(`hint_${codes[0]}`, { count: MIN_PASSWORD_LENGTH })}` : ""}
       </p>
     </div>
   );

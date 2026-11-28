@@ -81,7 +81,8 @@ Do every step on **staging first** (the dry run), then repeat on production. Tic
 - [ ] Plans and prices; delivery zones, fees, minimums, delivery days and windows.
 - [ ] Settings: business details, logo and colours, cutoff rule, timezone, tax, refund limit, email timing, **mailing address** (required in optional emails), reply-to, data retention.
 - [ ] Content: every page section, FAQs, testimonials (real ones only), the allergen disclaimer.
-- [ ] Policies: have a lawyer review the **privacy policy** and **terms** drafts (Content → Pages), fill in the bracketed items, then publish them. Review the refund and allergy policies.
+- [ ] Policies: fill in Content → Site text → **Legal details** (legal business name, mailing address, privacy email). Then have a California lawyer review every page in the footer's Legal column (Terms, Privacy, Automatic Renewal, Refunds, Allergy, Food Safety, School Terms, Accessibility, Cookies) and edit them in Content → Pages. They are published as a careful starting point, not legal advice. If you change Settings → Email → "Price change notice" below 14 days, update the Automatic Renewal Terms to match.
+- [ ] Guides: after changing screens or wording, refresh the how-to guides (`pnpm guides:screens` against a local build, then `pnpm guides:build`) and redeploy.
 - [ ] Emails: read every email in Content → Emails and send a test to yourself.
 
 ## 8. Pilot (3–5 founding families)
