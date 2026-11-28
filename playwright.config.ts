@@ -50,6 +50,9 @@ export default defineConfig({
         env: {
           STEP_UP_MAX_AGE_SECONDS: "5",
           CRON_SECRET: process.env.CRON_SECRET ?? "e2e-only-cron-secret-not-used-in-production-000",
+          // Test-only Resend webhook secret (base64 of "e2e-only-resend-webhook-secret-000"; e2e/support/resend.ts).
+          RESEND_WEBHOOK_SECRET:
+            process.env.RESEND_WEBHOOK_SECRET ?? "whsec_ZTJlLW9ubHktcmVzZW5kLXdlYmhvb2stc2VjcmV0LTAwMA==",
         },
       },
 });

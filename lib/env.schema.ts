@@ -25,6 +25,12 @@ export const serverOnlySchema = z.object({
   STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_(test|live)_/, "must be a Stripe secret or restricted key"),
   STRIPE_WEBHOOK_SECRET: z.string().regex(/^whsec_/, "must start with whsec_"),
   RESEND_API_KEY: z.string().regex(/^re_/, "must start with re_"),
+  // Optional: signing secret of the Resend webhook (delivery, bounce and spam
+  // reports → /api/webhooks/resend). Unset = delivery tracking is off.
+  RESEND_WEBHOOK_SECRET: z
+    .string()
+    .regex(/^whsec_/, "must start with whsec_")
+    .optional(),
   // Optional: the From address for app email, on your verified sending domain
   // (e.g. "hello@mail.smartcookie.com"). Defaults to the contact email in Settings.
   EMAIL_FROM: z.email().optional(),

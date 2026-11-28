@@ -2,18 +2,28 @@ import Link from "next/link";
 
 import { PageHeader, StatusPill } from "@/components/admin/page-header";
 import { requireStaffAAL2 } from "@/lib/auth/guards";
+import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { formatInZone } from "@/lib/time";
+
+import { Suppressions } from "./suppressions";
 
 export const metadata = { title: "Emails" };
 
 export default async function EmailsPage() {
   await requireStaffAAL2(["owner"]);
-  const { data } = await (
-    await createClient()
-  )
-    .from("email_templates")
-    .select("key, subject, is_active, updated_at")
-    .order("key");
+  const supabase = await createClient();
+  const [{ data }, { data: stopped }, { data: settings }] = await Promise.all([
+    supabase.from("email_templates").select("key, subject, is_active, updated_at").order("key"),
+    supabase
+      .from("email_suppressions")
+      .select("recipient_hash, reason, detail, last_event_at")
+      .is("cleared_at", null)
+      .order("last_event_at", { ascending: false })
+      .limit(50),
+    supabase.from("site_settings").select("timezone").eq("id", true).maybeSingle(),
+  ]);
+  const tz = (settings?.timezone as string | undefined) ?? "America/Los_Angeles";
   return (
     <div className="mx-auto w-full max-w-4xl">
       <PageHeader
@@ -36,6 +46,16 @@ export default async function EmailsPage() {
           </li>
         ))}
       </ul>
+      <Suppressions
+        tracking={Boolean(env.RESEND_WEBHOOK_SECRET)}
+        rows={(stopped ?? []).map((r) => ({
+          recipient_hash: r.recipient_hash as string,
+          reason: r.reason as string,
+          detail: (r.detail as string | null) ?? null,
+          last_event_at: r.last_event_at as string,
+          when: formatInZone(r.last_event_at as string, tz),
+        }))}
+      />
     </div>
   );
 }
