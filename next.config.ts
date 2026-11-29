@@ -27,7 +27,13 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // forbidden() → 403 for staff who open an admin page their role can't use
   // (Phase 4). Experimental in Next 16; non-staff still get a 404.
-  experimental: { authInterrupts: true },
+  experimental: {
+    authInterrupts: true,
+    // Image uploads go through Server Actions (default limit 1 MB). 4 MB fits
+    // under Vercel's 4.5 MB and Netlify's 6 MB request caps; the browser
+    // shrinks bigger photos first (lib/images/shrink.ts).
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

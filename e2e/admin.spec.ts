@@ -149,3 +149,21 @@ test("image upload rejects a renamed .exe", async ({ page }) => {
   await expect(page.getByText("Only JPEG, PNG, WebP or AVIF images can be uploaded.")).toBeVisible();
   expect(await countImages()).toBe(before);
 });
+
+test("a large logo (over the old 1 MB limit) uploads: the browser shrinks it first", async ({ page }) => {
+  test.slow();
+  // ~6.7 MB PNG of random noise (barely compressible), like a big phone photo.
+  const sharp = (await import("sharp")).default;
+  const size = 1500;
+  const noise = Buffer.alloc(size * size * 3);
+  for (let i = 0; i < noise.length; i++) noise[i] = (i * 2654435761) >>> 24;
+  const png = await sharp(noise, { raw: { width: size, height: size, channels: 3 } })
+    .png({ compressionLevel: 0 })
+    .toBuffer();
+  expect(png.length).toBeGreaterThan(4 * 1024 * 1024);
+
+  await signInStaff(page, ["owner"]);
+  await page.goto("/admin/settings");
+  await page.getByLabel("Choose a logo").setInputFiles({ name: "big-logo.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByText(/logo (uploaded|saved)/i).first()).toBeVisible({ timeout: 30_000 });
+});

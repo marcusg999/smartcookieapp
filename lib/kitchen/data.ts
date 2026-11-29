@@ -65,7 +65,12 @@ export async function getRecipes(menuItemIds: string[]): Promise<RecipeLine[]> {
     .from("menu_item_ingredients")
     .select("menu_item_id, quantity, ingredients ( name, unit )")
     .in("menu_item_id", ids);
-  if (error) throw error;
+  // Ingredients are optional: if they can't be read (e.g. a database that
+  // hasn't had this migration yet), the cook list still works without them.
+  if (error) {
+    console.error("ingredients unavailable", { code: error.code });
+    return [];
+  }
   type Row = { menu_item_id: string; quantity: number | string; ingredients: { name: string; unit: string } | null };
   return ((data ?? []) as unknown as Row[])
     .filter((r) => r.ingredients)
