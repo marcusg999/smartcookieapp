@@ -10,8 +10,12 @@ A short path to a staging site Hannah can click through. The full production run
    pnpm exec supabase link --project-ref <staging-ref>
    ```
    ```bash
-   pnpm exec supabase db push
+   git pull
    ```
+   ```bash
+   pnpm exec supabase db push --remote
+   ```
+   (Newer Supabase CLIs target the local database unless you pass `--remote`. It asks for the database password; don't paste that anywhere else.)
    ```bash
    SUPABASE_DB_URL='<staging direct connection string>' pnpm db:bootstrap
    ```

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionResult } from "@/lib/auth/action-result";
 import type { RichNode } from "@/lib/validation/rich-text";
+import { shrinkForUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
 
 import {
   archiveMenuItem,
@@ -480,8 +481,10 @@ function ImageManager({ itemId, images: initial }: { itemId: string; images: Edi
       const fd = new FormData();
       fd.set("menu_item_id", itemId);
       fd.set("alt_text", alt.trim());
-      fd.set("file", file);
-      notify(await uploadMenuImage(fd));
+      fd.set("file", await shrinkForUpload(file));
+      const r = await uploadMenuImage(fd).catch(() => null);
+      if (r) notify(r);
+      else toast.error(UPLOAD_FAILED_MESSAGE);
     }
     setBusy(false);
     setAlt("");

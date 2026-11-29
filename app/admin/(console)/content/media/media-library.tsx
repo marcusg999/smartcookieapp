@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { deleteMedia, updateMediaAlt, uploadMedia } from "./actions";
+import { shrinkForUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
 
 type M = {
   id: string;
@@ -34,10 +35,11 @@ export function MediaLibrary({ items }: { items: M[] }) {
     setBusy(true);
     for (const f of Array.from(files)) {
       const fd = new FormData();
-      fd.set("file", f);
+      fd.set("file", await shrinkForUpload(f));
       fd.set("alt_text", alt.trim());
-      const r = await uploadMedia(fd);
-      toast[r.ok ? "success" : "error"](r.message);
+      const r = await uploadMedia(fd).catch(() => null);
+      if (!r) toast.error(UPLOAD_FAILED_MESSAGE);
+      else toast[r.ok ? "success" : "error"](r.message);
     }
     setBusy(false);
     setAlt("");
