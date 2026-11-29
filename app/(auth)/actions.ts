@@ -309,5 +309,6 @@ export async function signOut(): Promise<void> {
   const supabase = await createClient();
   if (user) await audit("auth.sign_out", { entityType: "user", entityId: user.id });
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/");
+  // signed_out=1 tells the browser to delete pages saved for offline use.
+  redirect("/?signed_out=1");
 }

@@ -867,6 +867,19 @@ export const CONTENT_GROUPS: ContentGroup[] = [
     ],
   },
   {
+    id: "offline",
+    label: "Offline page (installed app)",
+    items: [
+      t("offline.title", "You're offline", "Heading"),
+      t(
+        "offline.body",
+        "We'll show your menu and orders as soon as you're back online. Pages you've opened recently also work offline.",
+        "Text",
+      ),
+      t("offline.retry", "Try again", "Button"),
+    ],
+  },
+  {
     id: "guides",
     label: "How-to guides",
     items: [

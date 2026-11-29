@@ -39,7 +39,7 @@ export async function signOutEverywhere(): Promise<void> {
   const supabase = await createClient();
   if (user) await audit("auth.sign_out_everywhere", { entityType: "user", entityId: user.id });
   await supabase.auth.signOut({ scope: "global" });
-  redirect("/sign-in");
+  redirect("/sign-in?signed_out=1"); // also deletes pages saved for offline use
 }
 
 /**
@@ -89,7 +89,7 @@ export async function deleteAccount(_prev: ActionResult | null, formData: FormDa
     );
   }
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/?account=deleted");
+  redirect("/?account=deleted&signed_out=1"); // also deletes pages saved for offline use
 }
 
 const prefsSchema = z.object({ menu_published: z.boolean(), cutoff_reminders: z.boolean() });

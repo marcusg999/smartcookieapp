@@ -25,7 +25,7 @@ test("sign up with a password → verify email → signed in → sign out → si
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hi, Pat");
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/?signed_out=1"); // also clears pages saved for offline use
 
   await signInWithPassword(page, email);
   await expect(page).toHaveURL(/\/(account|welcome)$/);
