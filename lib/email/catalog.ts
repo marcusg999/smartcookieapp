@@ -219,6 +219,14 @@ export const EMAIL_CATALOG: Record<string, CatalogEntry> = {
     cta: "invoice_url",
     when: "3 and 7 days after an invoice was due.",
   },
+  school_delivered: {
+    label: "Delivered (school)",
+    audience: "school",
+    category: "transactional",
+    variables: ["school_name", "meal_count", "delivery_date", "portal_url"],
+    cta: "portal_url",
+    when: "Ops mark a school's delivery done (one email per school per day).",
+  },
   school_invoice_paid: {
     label: "Invoice paid",
     audience: "school",
@@ -301,6 +309,7 @@ export const SAMPLE_VARIABLES: Record<string, string> = {
   business_name: "Smart Cookie",
   first_name: "Priya",
   order_number: "SC-2026-001042",
+  meal_count: "42",
   meals: "Maya · Mon · Baked mac & cheese\nMaya · Wed · Turkey & avocado wrap\nLeo · Mon · Veggie pasta salad",
   total: "$27.45",
   delivery_dates: "Mon, Nov 30 and Wed, Dec 2",

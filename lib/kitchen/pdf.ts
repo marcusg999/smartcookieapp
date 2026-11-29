@@ -5,7 +5,7 @@ import path from "node:path";
 
 import PDFDocument from "pdfkit";
 
-import type { CookRow, KitchenSettings, Label } from "./logic";
+import type { CookRow, IngredientRollup, IngredientRow, KitchenSettings, Label } from "./logic";
 
 /**
  * Printable PDFs for the kitchen (pdfkit, standard fonts). Streams are left
@@ -106,7 +106,11 @@ export async function labelsPdf(
     doc
       .font("Helvetica")
       .fontSize(8)
-      .text(pdfText(label.place), x + pad, cy, { width: w - 26, lineBreak: false, ellipsis: true });
+      .text(pdfText(label.bag ? `${label.place}  |  ${label.bag}` : label.place), x + pad, cy, {
+        width: w - 26,
+        lineBreak: false,
+        ellipsis: true,
+      });
     cy += 12;
     doc
       .font("Helvetica-Bold")
@@ -186,7 +190,7 @@ export async function labelsPdf(
 }
 
 /** Cook list, one section per delivery day, large type for the counter. */
-export async function cookListPdf(rows: CookRow[], title: string): Promise<Buffer> {
+export async function cookListPdf(rows: CookRow[], title: string, ingredients?: IngredientRollup): Promise<Buffer> {
   const doc = new PDFDocument({
     size: "LETTER",
     margins: { top: 54, bottom: 54, left: 54, right: 54 },
@@ -226,6 +230,42 @@ export async function cookListPdf(rows: CookRow[], title: string): Promise<Buffe
     }
   }
   if (rows.length === 0) doc.font("Helvetica").fontSize(14).text("Nothing to cook for this week yet.");
+  if (ingredients && (ingredients.week.length || ingredients.missing.length)) {
+    // Group 4a: the ingredient roll-up, on its own page (the shopping list).
+    doc.addPage();
+    doc.fillColor(INK).font("Helvetica-Bold").fontSize(20).text("Ingredients");
+    const list = (heading: string, items: IngredientRow[]) => {
+      if (!items.length) return;
+      if (doc.y > 660) doc.addPage();
+      doc.moveDown(0.6).font("Helvetica-Bold").fontSize(15).fillColor(INK).text(pdfText(heading));
+      doc.moveDown(0.2);
+      for (const r of items) {
+        if (doc.y > 710) doc.addPage();
+        const y = doc.y;
+        doc.font("Helvetica").fontSize(12).text(pdfText(r.ingredient), 54, y, { width: 330 });
+        doc
+          .font("Helvetica-Bold")
+          .fontSize(12)
+          .text(`${r.amount.toLocaleString("en-US")} ${r.unit}`, 390, y, {
+            width: 150,
+            align: "right",
+          });
+        doc.moveDown(0.25);
+      }
+    };
+    list("Whole week (shopping list)", ingredients.week);
+    for (const d of ingredients.days) list(fmtDay(d.date), d.rows);
+    if (ingredients.missing.length) {
+      doc
+        .moveDown(0.8)
+        .font("Helvetica-Oblique")
+        .fontSize(11)
+        .fillColor(INK)
+        .text(pdfText(`Not counted (no ingredients entered): ${ingredients.missing.join(", ")}`), 54, doc.y, {
+          width: 486,
+        });
+    }
+  }
   doc.end();
   return done;
 }

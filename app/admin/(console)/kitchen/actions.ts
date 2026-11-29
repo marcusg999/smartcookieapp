@@ -134,3 +134,93 @@ export async function revokeLateOrder(input: z.input<typeof revokeSchema>) {
     },
   );
 }
+
+// ─── Delivery routes (Group 4e) ────────────────────────────────────────────
+const stopKey = z.string().regex(/^(home|school):[0-9a-f-]{36}$/);
+const driverSchema = z.object({
+  name: z.string().trim().min(1, "Enter the driver's name.").max(60),
+  phone: z.string().trim().max(32).optional().default(""),
+});
+
+export async function addDriver(input: z.input<typeof driverSchema>) {
+  return adminAction(
+    { roles: OPS, action: "delivery.driver_added", schema: driverSchema, input },
+    async (d, { supabase }) => {
+      const row = check(
+        await supabase
+          .from("drivers")
+          .insert({ name: d.name, phone: d.phone || null })
+          .select("id")
+          .single(),
+      ) as { id: string };
+      revalidatePath("/admin/kitchen/manifest");
+      return { auditEntity: { type: "driver", id: row.id }, result: { ok: true, message: `${d.name} added.` } };
+    },
+  );
+}
+
+const driverIdSchema = z.object({ id: z.uuid() });
+
+/** Removes a driver from the list; their stops become unassigned. */
+export async function removeDriver(input: z.input<typeof driverIdSchema>) {
+  return adminAction(
+    { roles: OPS, action: "delivery.driver_removed", schema: driverIdSchema, input },
+    async ({ id }, { supabase }) => {
+      check(await supabase.from("drivers").update({ is_active: false }).eq("id", id));
+      check(await supabase.from("route_stops").update({ driver_id: null }).eq("driver_id", id));
+      revalidatePath("/admin/kitchen/manifest");
+      return { auditEntity: { type: "driver", id }, result: { ok: true, message: "Driver removed." } };
+    },
+  );
+}
+
+const assignSchema = z.object({ date: z.iso.date(), stopKey, driverId: z.uuid().nullable() });
+
+export async function assignStop(input: z.input<typeof assignSchema>) {
+  return adminAction(
+    { roles: OPS, action: "delivery.stop_assigned", schema: assignSchema, input },
+    async (d, { supabase }) => {
+      check(
+        await supabase
+          .from("route_stops")
+          .upsert(
+            { delivery_date: d.date, stop_key: d.stopKey, driver_id: d.driverId, updated_at: new Date().toISOString() },
+            { onConflict: "delivery_date,stop_key" },
+          ),
+      );
+      revalidatePath("/admin/kitchen/manifest");
+      return { result: { ok: true, message: d.driverId ? "Driver assigned." : "Driver cleared." } };
+    },
+  );
+}
+
+const orderStopsSchema = z.object({ date: z.iso.date(), keys: z.array(stopKey).min(1).max(500) });
+
+/** Saves the order of the day's stops (positions 0..n-1). */
+export async function orderStops(input: z.input<typeof orderStopsSchema>) {
+  return adminAction(
+    { roles: OPS, action: "delivery.stops_ordered", schema: orderStopsSchema, input },
+    async (d, { supabase }) => {
+      const { data: existing } = await supabase
+        .from("route_stops")
+        .select("stop_key, driver_id")
+        .eq("delivery_date", d.date)
+        .in("stop_key", d.keys);
+      const driverOf = new Map((existing ?? []).map((r) => [r.stop_key as string, r.driver_id as string | null]));
+      check(
+        await supabase.from("route_stops").upsert(
+          d.keys.map((k, i) => ({
+            delivery_date: d.date,
+            stop_key: k,
+            position: i,
+            driver_id: driverOf.get(k) ?? null,
+            updated_at: new Date().toISOString(),
+          })),
+          { onConflict: "delivery_date,stop_key" },
+        ),
+      );
+      revalidatePath("/admin/kitchen/manifest");
+      return { result: { ok: true, message: "Route order saved." } };
+    },
+  );
+}

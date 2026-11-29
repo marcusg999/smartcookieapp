@@ -1,0 +1,69 @@
+# Group 4: the remaining nice-to-haves
+
+What was built, how to test it, and known gaps. The site stays a staging/demo
+until Hannah reviews it and connects her own Stripe account.
+
+## 4a. Ingredients in the cook-list PDF
+
+The cook-list PDF ends with an **Ingredients** page: the whole week (the shopping list), each day, and the meals that have no ingredients entered yet. It matches the screen and the Ingredients CSV.
+
+## 4b. "Delivered" email for schools
+
+When ops mark a school's stop delivered, each of the school's **admins** gets one email for that day, with the number of meals delivered. A second classroom order the same day doesn't send another. The wording is under Admin → Content → Emails → "Delivered (school)" (fill-in fields: `{{school_name}}`, `{{meal_count}}`, `{{delivery_date}}`).
+
+## 4c. One label per bag for big school classes
+
+Settings → Kitchen → **Labels for school classes**: "One label per meal" (as before) or "One label per bag".
+
+- Per bag: a classroom's unnamed meals are grouped by day and meal into bags of "School meals per bag". Each bag label shows "Bag 2 of 3 · 12 meals", the meal × count, allergens and use-by.
+- **Meals for a named child, or prepared allergy-safe, always keep their own label.**
+
+## 4d. Email wording history
+
+Every save of an email keeps the wording it replaced (the last 30 per email). The email editor's **Earlier versions** list shows them; **Restore** puts one back, and the current wording is kept as a version too. Only the owner can see them; restores are audited.
+
+## 4e. Delivery routes and drivers
+
+On the delivery manifest:
+
+- **Drivers** (bottom of the page): add or remove drivers (name, optional phone). They don't need an account.
+- Each stop has a **driver** picker and **up/down** buttons to set the order of the run. The order is saved per delivery day.
+- Filter by driver to see one run. **Open in Google Maps** gives turn-by-turn directions through that run's undelivered stops in order (Google allows 10 stops per link, so long runs get "part 1 of 2", and so on). Printing shows just that run.
+- There's no automatic "shortest route" (that needs a paid mapping service). Order the stops by hand, or start from the default order (zone, then ZIP).
+
+## 4f. Typed input lost on family pages (bug fix)
+
+**Cause**, found with an instrumented test on a slowed-down browser: after step 1 of the welcome steps, the server refresh started a React _view transition_. The logo's named transition triggered one on every page refresh, and the family pages had a page transition. A ZIP typed while one was running was reset a few milliseconds later. 3 of 40 slow runs failed before; 60 of 60 pass after.
+
+**Fix**:
+
+- the logo's named transition was removed (it was cosmetic);
+- the family pages no longer use page transitions (they're forms);
+- the marketing pages keep their fade;
+- the earlier test workaround was removed, and a slow-phone regression test was added.
+
+## 4g. Offline support
+
+The installed app (and the website after a first visit) now has a service worker (`public/sw.js`, hand-written, no new dependency):
+
+- **Pages** always come from the network when online. A copy of the home page, menu, plans, FAQ, order screen, orders and account is kept, so a parent who's offline can still see what they last opened, for up to 7 days.
+- Anything else shows a friendly **offline page** (wording in Content → Site text → "Offline page").
+- **Never cached:** admin, school portal, API, sign-in/auth, checkout and onboarding.
+- **Privacy:** signing out, "sign out everywhere" and deleting the account wipe the saved pages on that device.
+- Headers for `sw.js` follow the Next.js PWA guide (never cached by the browser, its own strict CSP).
+
+## How to test
+
+- `pnpm db:test`: `group4.test.sql` (school delivered email, email versions, drivers/routes permissions).
+- `pnpm test`: labels per bag, routes (ordering, moves, Maps links), ingredient roll-up.
+- e2e:
+  - `e2e/kitchen.spec.ts`: ingredient PDF; a driver, a stop and the Maps link;
+  - `e2e/family.spec.ts`: slow-phone typing;
+  - `e2e/offline.spec.ts`: offline viewing, offline page, cache wiped on sign-out.
+
+## Known gaps
+
+- Routes are ordered by hand; there's no map optimization or live driver tracking.
+- Offline mode is read-only: ordering, paying and changes need a connection.
+- A saved page is a snapshot from when it was last opened online (orders or menus may have changed since).
+- Drivers see their run through the Google Maps link or a printout; they have no login of their own.

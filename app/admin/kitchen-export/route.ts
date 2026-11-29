@@ -43,13 +43,21 @@ export async function GET(request: Request) {
         headers: headers("text/csv; charset=utf-8", `${name}-ingredients.csv`),
       });
     }
-    case "cook-pdf":
+    case "cook-pdf": {
+      const recipes = await getRecipes(cooking.map((l) => l.menu_item_id ?? ""));
       return new NextResponse(
-        new Uint8Array(await cookListPdf(cookList(cooking), `Cook list: week of ${week.week_start}`)),
+        new Uint8Array(
+          await cookListPdf(
+            cookList(cooking),
+            `Cook list: week of ${week.week_start}`,
+            ingredientRollup(cooking, recipes),
+          ),
+        ),
         {
           headers: headers("application/pdf", `${name}-cook-list.pdf`),
         },
       );
+    }
     case "labels":
       return new NextResponse(
         new Uint8Array(

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 
 import { getContent } from "@/lib/content/content";
@@ -10,6 +11,7 @@ import { publicEnv } from "@/lib/env.public";
 
 import "./globals.css";
 import { safeHref } from "@/lib/validation/rich-text";
+import { ServiceWorker } from "@/components/pwa/service-worker";
 
 // Self-hosted variable fonts (OFL, see app/fonts). Served from 'self', so the
 // CSP's font-src stays strict.
@@ -104,6 +106,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         ) : null}
         {children}
+        <Suspense fallback={null}>
+          <ServiceWorker />
+        </Suspense>
       </body>
     </html>
   );

@@ -50,6 +50,8 @@ export type KitchenSettings = {
   label_sheet: "avery_5163" | "avery_5164";
   use_by_days: number;
   meals_per_bag: number;
+  /** Group 4c: unnamed school meals get one label per meal, or one per bag. */
+  school_labels: "per_meal" | "per_bag";
 };
 
 export const DEFAULT_KITCHEN_SETTINGS: KitchenSettings = {
@@ -57,6 +59,7 @@ export const DEFAULT_KITCHEN_SETTINGS: KitchenSettings = {
   label_sheet: "avery_5163",
   use_by_days: 3,
   meals_per_bag: 12,
+  school_labels: "per_meal",
 };
 
 export function kitchenSettings(raw: unknown): KitchenSettings {
@@ -66,6 +69,7 @@ export function kitchenSettings(raw: unknown): KitchenSettings {
     label_sheet: r.label_sheet === "avery_5164" ? "avery_5164" : "avery_5163",
     use_by_days: Math.min(14, Math.max(1, Number(r.use_by_days) || 3)),
     meals_per_bag: Math.min(100, Math.max(1, Number(r.meals_per_bag) || 12)),
+    school_labels: r.school_labels === "per_bag" ? "per_bag" : "per_meal",
   };
 }
 
@@ -332,6 +336,8 @@ export type Label = {
   preparedSafeFor: string[];
   severe: boolean;
   reheat: string | null;
+  /** Per-bag school labels: "Bag 2 of 3 · 12 meals". */
+  bag?: string;
 };
 
 const addDays = (date: string, days: number) => {
@@ -342,10 +348,18 @@ const addDays = (date: string, days: number) => {
 /**
  * One label per meal. Named lines (a child) get the child's name; unnamed
  * school meals get the classroom. Use-by = delivery + the item's days (or
- * the owner's default).
+ * the owner's default). With school_labels = "per_bag", a classroom's
+ * unnamed, unmodified meals of the same kind get one label per bag instead;
+ * meals for a named child or prepared allergy-safe always keep their own.
  */
-export function labelData(lines: Line[], settings: Pick<KitchenSettings, "use_by_days">): Label[] {
+export function labelData(
+  lines: Line[],
+  settings: Pick<KitchenSettings, "use_by_days"> & Partial<Pick<KitchenSettings, "school_labels" | "meals_per_bag">>,
+): Label[] {
   const out: Label[] = [];
+  const perBag = settings.school_labels === "per_bag";
+  const bagSize = Math.max(1, settings.meals_per_bag ?? DEFAULT_KITCHEN_SETTINGS.meals_per_bag);
+  const bagged = new Map<string, { line: Line; count: number }>();
   const sorted = [...lines].sort(
     (a, b) =>
       (a.delivery_date ?? "").localeCompare(b.delivery_date ?? "") ||
@@ -354,6 +368,13 @@ export function labelData(lines: Line[], settings: Pick<KitchenSettings, "use_by
   );
   for (const l of sorted) {
     const date = l.delivery_date ?? "";
+    if (perBag && isSchool(l) && !l.child_first_name && !isModified(l)) {
+      const key = `${date}|${l.organization_name ?? ""}|${whoFor(l)}|${l.menu_item_id ?? l.item_name}`;
+      const b = bagged.get(key) ?? { line: l, count: 0 };
+      b.count += l.quantity;
+      bagged.set(key, b);
+      continue;
+    }
     const label: Label = {
       name: whoFor(l),
       place: l.child_first_name ? destination(l) : (l.organization_name ?? l.household_name ?? ""),
@@ -368,7 +389,35 @@ export function labelData(lines: Line[], settings: Pick<KitchenSettings, "use_by
     };
     for (let i = 0; i < l.quantity; i++) out.push(label);
   }
-  return out;
+  for (const { line: l, count } of bagged.values()) {
+    const date = l.delivery_date ?? "";
+    const bags = Math.ceil(count / bagSize);
+    for (let i = 0; i < bags; i++) {
+      const inBag = Math.min(bagSize, count - i * bagSize);
+      out.push({
+        name: whoFor(l),
+        place: l.organization_name ?? "",
+        meal: `${l.item_name} ×${inBag}`,
+        deliveryDate: date,
+        useBy: date ? addDays(date, l.use_by_days ?? settings.use_by_days) : "",
+        contains: l.allergens_contained,
+        mayContain: l.may_contain,
+        preparedSafeFor: [],
+        severe: false,
+        reheat: l.reheat_instructions,
+        bag: `Bag ${i + 1} of ${bags} · ${inBag} meal${inBag === 1 ? "" : "s"}`,
+      });
+    }
+  }
+  // Per-meal order is unchanged; bag labels are slotted in by day, school and classroom.
+  return perBag
+    ? out.sort(
+        (a, b) =>
+          a.deliveryDate.localeCompare(b.deliveryDate) ||
+          a.place.localeCompare(b.place) ||
+          a.name.localeCompare(b.name),
+      )
+    : out;
 }
 
 export type PackSchool = {

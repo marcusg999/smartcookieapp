@@ -353,7 +353,27 @@ export function SettingsForm({ settings }: { settings: SettingsInput }) {
               }
             />
           </Field>
-          <Field id="meals-per-bag" label="School meals per bag" help="Used for school packing lists.">
+          <Field
+            id="school-labels"
+            label="Labels for school classes"
+            help="One per bag saves printing for big classes. Meals for a named child or prepared allergy-safe always get their own label."
+          >
+            <select
+              id="school-labels"
+              value={s.kitchen_settings.school_labels}
+              onChange={(e) =>
+                set("kitchen_settings", {
+                  ...s.kitchen_settings,
+                  school_labels: e.target.value === "per_bag" ? "per_bag" : "per_meal",
+                })
+              }
+              className="h-10 w-full rounded-md border-2 border-ink bg-card px-3"
+            >
+              <option value="per_meal">One label per meal</option>
+              <option value="per_bag">One label per bag</option>
+            </select>
+          </Field>
+          <Field id="meals-per-bag" label="School meals per bag" help="Used for school packing lists and bag labels.">
             <Input
               id="meals-per-bag"
               type="number"
