@@ -92,12 +92,7 @@ test("first-time parent: onboarding → order for two kids → allergy confirmat
   await page.getByRole("button", { name: "Continue" }).click();
 
   // ZIP inside a zone, then the address.
-  // Under load, step 1's save can finish (and refresh the page) after the ZIP
-  // is typed; re-type until the check button is enabled, then click it.
-  await expect(async () => {
-    await fillStable(page.getByLabel("ZIP code").first(), "91105");
-    await expect(page.getByRole("button", { name: "Check my ZIP" })).toBeEnabled({ timeout: 1000 });
-  }).toPass({ timeout: 30_000 });
+  await fillStable(page.getByLabel("ZIP code").first(), "91105");
   await page.getByRole("button", { name: "Check my ZIP" }).click();
   await expect(page.getByText(/we deliver to Pasadena/i)).toBeVisible();
   await page.getByLabel("Street address").fill("12 Lemon Grove");
@@ -342,4 +337,23 @@ test("public pages render from the CMS: plans, schools, FAQ, sitemap", async ({ 
   await page.goto("/");
   const ld = await page.locator('script[type="application/ld+json"]').textContent();
   expect(JSON.parse(ld!)["@type"]).toBe("LocalBusiness");
+});
+
+test("on a slow phone, what a parent types right after Continue isn't lost", async ({ page, context, isMobile }) => {
+  // Regression (group 4f): a view transition started by step 1's refresh
+  // reset fields typed while it ran. CPU slowed like a budget phone.
+  test.skip(isMobile, "runs once, on desktop Chromium");
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  const email = uniqueEmail("slowzip");
+  await createUser(email);
+  await signInWithPassword(page, email);
+  await expect(page).toHaveURL(/\/welcome/);
+  await page.getByLabel("Household name").fill("The Slow Phones");
+  await page.getByRole("button", { name: "Continue" }).click();
+  const zip = page.getByLabel("ZIP code").first();
+  await zip.fill("91105");
+  await page.waitForTimeout(2000);
+  await expect(zip).toHaveValue("91105");
+  await expect(page.getByRole("button", { name: "Check my ZIP" })).toBeEnabled();
 });

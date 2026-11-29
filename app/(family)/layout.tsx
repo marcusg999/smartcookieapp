@@ -1,5 +1,4 @@
 import { CalendarDays, ClipboardList, Heart, Smile, User } from "lucide-react";
-import { ViewTransition } from "react";
 
 import { HalftoneDefs } from "@/components/art/cartoons";
 import { Toaster } from "@/components/admin/toaster";
@@ -44,11 +43,12 @@ export default async function FamilyLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       {isPilot ? <FeedbackWidget copy={c.group("feedback.")} /> : null}
-      <ViewTransition enter="page-in" exit="page-out" default="none">
-        <main id="main" className="flex-1 px-4 pt-8 pb-28 md:pb-14">
-          {children}
-        </main>
-      </ViewTransition>
+      {/* No page view transition here: these pages are forms, and React's view
+          transitions dropped what a parent typed while one was running (a
+          server refresh after "Continue" started one; see docs/group-4.md). */}
+      <main id="main" className="flex-1 px-4 pt-8 pb-28 md:pb-14">
+        {children}
+      </main>
       <nav
         aria-label="Family (mobile)"
         className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
