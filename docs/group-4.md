@@ -52,6 +52,15 @@ The installed app (and the website after a first visit) now has a service worker
 - **Privacy:** signing out, "sign out everywhere" and deleting the account wipe the saved pages on that device.
 - Headers for `sw.js` follow the Next.js PWA guide (never cached by the browser, its own strict CSP).
 
+## 4h. "Install the app" card
+
+Families can install Smart Cookie on their phone from the website, with no app store. A card at the top of the family pages (orders, menu, kids, favorites, account) invites them:
+
+- **Android and computers (Chrome, Edge, Samsung Internet):** an **Install** button that opens the browser's own install dialog. It only appears when the browser says the app can be installed.
+- **iPhone and iPad:** the two steps (Share, then "Add to Home Screen"), since iOS has no install button for websites.
+- **Hidden** once the app is installed (opened from the home screen), and for 30 days after "Not now" on that device.
+- **Wording** is in Content → Site text → "Install the app (home-screen card)".
+
 ## How to test
 
 - `pnpm db:test`: `group4.test.sql` (school delivered email, email versions, drivers/routes permissions).
@@ -59,11 +68,13 @@ The installed app (and the website after a first visit) now has a service worker
 - e2e:
   - `e2e/kitchen.spec.ts`: ingredient PDF; a driver, a stop and the Maps link;
   - `e2e/family.spec.ts`: slow-phone typing;
-  - `e2e/offline.spec.ts`: offline viewing, offline page, cache wiped on sign-out.
+  - `e2e/offline.spec.ts`: offline viewing, offline page, cache wiped on sign-out;
+  - `e2e/install.spec.ts`: iPhone steps and "Not now", the one-tap Install button, no card once installed.
 
 ## Known gaps
 
 - Routes are ordered by hand; there's no map optimization or live driver tracking.
 - Offline mode is read-only: ordering, paying and changes need a connection.
 - A saved page is a snapshot from when it was last opened online (orders or menus may have changed since).
+- The install card only shows on the family pages (after sign-in), not on the public website.
 - Drivers see their run through the Google Maps link or a printout; they have no login of their own.
