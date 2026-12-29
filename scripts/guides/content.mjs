@@ -22,13 +22,25 @@ export const family = {
     {
       color: "sun",
       title: "Create your account",
-      fun: ["Tip", "Add Smart Cookie to your phone's home screen and it opens like an app."],
+      fun: ["Tip", "Smart Cookie works on any phone or computer. No app store download needed."],
       line: "Tap Get started. Sign up with Google, Apple or your email and a password.",
       shot: "f-signup.jpg",
       tips: [
         "Choose “I'm a parent” (or “I'm ordering for a school”).",
         "Using email? Click the link we send to confirm it. It works for 10 minutes.",
         "Use a password of at least 12 characters. A short sentence works well.",
+      ],
+    },
+    {
+      color: "lavender",
+      title: "Put it on your home screen",
+      fun: ["No app store", "It's the same Smart Cookie, opening like an app, with its own icon."],
+      line: "Add Smart Cookie to your phone's home screen and order in a tap. Look for the card at the top of your pages.",
+      shot: "f-install.jpg",
+      tips: [
+        "Android or a computer: tap Install on the card, then confirm.",
+        "iPhone or iPad: in Safari, tap the Share button, then “Add to Home Screen”.",
+        "No signal? Pages you opened recently still show, so you can check this week's order.",
       ],
     },
     {
@@ -180,7 +192,7 @@ export const owner = {
       shot: "a-mfa.jpg",
       wide: true,
       tips: [
-        "First sign-in: scan the QR code with 1Password, Google Authenticator or Authy.",
+        "New staff: open the invite email, or the invite link the owner sent you, then scan the QR code with 1Password, Google Authenticator or Authy.",
         "Save your backup codes. Lost them? Account → Security → Generate new backup codes.",
         "Sensitive changes (prices, refunds, staff roles) ask for a fresh code.",
         "Admin sessions end after 30 minutes idle or 12 hours.",
@@ -211,6 +223,19 @@ export const owner = {
       ],
     },
     {
+      color: "tangerine",
+      title: "Meal photos & ingredients",
+      line: "Open a meal to add your own photos, and the ingredients for one portion so the cook list can total your shopping.",
+      shot: "a-item.jpg",
+      wide: true,
+      tips: [
+        "Photos straight from your phone are fine: big ones are shrunk, turned upright, and location data is removed.",
+        "A meal's first real photo replaces the cartoon. Use “Make main” to pick a different one.",
+        "iPhone HEIC photos: upload them with Safari, or export them as JPEG first.",
+        "Describe each photo in the alt-text box; it's read aloud to families who use screen readers.",
+      ],
+    },
+    {
       color: "sky",
       title: "Weekly menus",
       line: "Pick which meals run each week, set delivery days and the cutoff, then publish. Families are emailed.",
@@ -231,6 +256,7 @@ export const owner = {
       tips: [
         "Print it or download PDF / CSV.",
         "“Allergy-modified” lines tell you how many to make safe for whom.",
+        "Ingredients: the week's shopping list and each day's amounts (also in the PDF and Ingredients CSV).",
         "The dietary roll-up shows vegetarian and other diets at a glance.",
       ],
     },
@@ -254,8 +280,21 @@ export const owner = {
       wide: true,
       tips: [
         "Labels can be printed for the whole week or a single day.",
+        "Big school classes: Settings → Kitchen can print one label per bag. Named and allergy-safe meals keep their own label.",
         "Packing lists group bags by school and by home delivery route.",
-        "The delivery manifest is the driver's list, in order.",
+      ],
+    },
+    {
+      color: "mint",
+      title: "Delivery routes & drivers",
+      line: "The delivery manifest is the driver's list. Choose a driver for each stop, put the stops in order, and send directions.",
+      shot: "a-manifest.jpg",
+      wide: true,
+      tips: [
+        "Add drivers at the bottom of the manifest. They don't need an account.",
+        "Use the up and down arrows to set the order of each run.",
+        "Filter by driver, then “Open in Google Maps” for turn-by-turn directions.",
+        "Mark each stop delivered; school admins get a “delivered” email.",
       ],
     },
     {
@@ -291,6 +330,7 @@ export const owner = {
       tips: [
         "Accounts receivable shows what each school owes and how overdue.",
         "Invoices are created automatically each month; schools pay by card or ACH.",
+        "School admins are emailed when their meals are marked delivered.",
         "School staff see only their own children, classrooms and allergies.",
       ],
     },
@@ -301,8 +341,8 @@ export const owner = {
       shot: "a-content.jpg",
       wide: true,
       tips: [
-        "Site text: headlines, buttons, the sign-in pages, the footer and more.",
-        "Media: upload photos (JPEG, PNG, WebP, AVIF, up to 8 MB).",
+        "Site text: headlines, buttons, sign-in and two-step pages, the install card, the offline page and more.",
+        "Media: upload photos from your phone or camera (big photos are shrunk automatically).",
         "FAQs and testimonials have their own editors.",
       ],
     },
@@ -326,7 +366,8 @@ export const owner = {
       wide: true,
       tips: [
         "Preview with sample data and send yourself a test.",
-        "Security and payment emails always send; menu and reminder emails respect opt-outs.",
+        "“Recently sent” shows if each email was delivered, bounced or marked as spam.",
+        "Earlier versions: restore any of the last 30 saves of an email's wording.",
         "Fill-in fields like {{first_name}} are listed beside the editor.",
       ],
     },
@@ -349,6 +390,7 @@ export const owner = {
       shot: "a-staff.jpg",
       wide: true,
       tips: [
+        "Invite emails them a sign-in link. Email not arriving? Use “Create invite link” (or “Copy invite link” next to them) and text it to them. It works once, for 10 minutes.",
         "Kitchen: cook list, labels, packing and allergies. No prices or payments.",
         "Ops: orders, customers, schools, delivery and refunds up to a limit.",
         "Owner: everything. There must always be at least one owner.",
@@ -373,7 +415,7 @@ export const owner = {
       "Mon–Tue: build next week's menu (copy a week or use a template) and publish it.",
       "Wed: check capacity and sold-out meals; answer questions.",
       "Thu, after the cutoff: open the cook list, allergy board and dietary roll-up; shop.",
-      "Cook day: tick prep checks, print labels, pack by route, hand the driver the manifest.",
+      "Cook day: tick prep checks, print labels, pack by route, set each driver's run on the manifest.",
       "After delivery: mark the week fulfilled; check “Who has paid” and Pilot feedback.",
     ],
     cards: [
