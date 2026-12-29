@@ -4,6 +4,7 @@
 
 ## What's in it
 
+- **How to run it:** `pnpm db:menu` from a terminal, or paste the whole file into Supabase → SQL Editor and click Run.
 - **Categories:** Dinner and Breakfast. The empty sample categories (Mains, Sides, Snacks, Drinks) are switched off. School "chef's choice" orders then pick from any real meal; the owner can switch a category back on in Admin → Menu → Categories.
 - **13 dinners and 13 breakfasts.** The sides from the form are in each meal's short description, for example "With basmati rice, and tzatziki with pita bread."
 - **Varieties are separate meals,** because a family orders a specific one:
