@@ -35,9 +35,9 @@ describe("email rendering", () => {
     expect(out.html).toContain('href="https://smartcookie.example/orders/123"');
     expect(out.html).toContain("View order");
     // Newlines in a value become line breaks, not one long line.
-    expect(out.html).toMatch(/Baked mac &amp; cheese<br\/?>/);
-    expect(out.text).toContain("Maya · Mon · Baked mac & cheese");
-    expect(out.text).toContain("Total $27.45");
+    expect(out.html).toMatch(/Butternut squash &amp; carrot mac and cheese<br\/?>/);
+    expect(out.text).toContain("Maya · Mon · Butternut squash & carrot mac and cheese");
+    expect(out.text).toContain("Total $90.00");
   });
 
   it("escapes injected values: a variable can never become HTML or script", async () => {

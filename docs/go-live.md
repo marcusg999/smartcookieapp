@@ -24,6 +24,10 @@ Do every step on **staging first** (the dry run), then repeat on production. Tic
   ```bash
   SUPABASE_DB_URL='<direct connection string>' pnpm db:bootstrap
   ```
+- [ ] Load Smart Cookie's real menu (dinners and breakfasts from the order form; see `docs/menu.md`). Safe to re-run: meals the owner has edited are left alone. **Before real families order, Hannah confirms every meal's allergens** (the questions are in `docs/menu.md`).
+  ```bash
+  SUPABASE_DB_URL='<direct connection string>' pnpm db:menu
+  ```
 - [ ] Check `pg_cron` jobs exist (Database → Cron): expire-pending-orders, auto-fill, close-due-weeks, cutoff-reminders, renewal-reminders, owner summaries, school invoices, purge-closed-households.
 - [ ] **Advisors**: Database → Advisors (Security and Performance). Expected: only the accepted "multiple permissive policies" and the three intended "RLS enabled, no policy" items (see `docs/security-review.md`). Anything else: stop and fix.
 - [ ] Auth → Hooks: enable the **Custom Access Token Hook** (`public.custom_access_token_hook`).

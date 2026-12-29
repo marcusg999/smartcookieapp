@@ -118,7 +118,7 @@ test("first-time parent: onboarding → order for two kids → allergy confirmat
 
   // A meal for each child.
   await page
-    .getByRole("button", { name: /Add for Pip: Baked mac & cheese|Add for Pip: Teriyaki chicken & rice/ })
+    .getByRole("button", { name: /Add for Pip: Butternut squash & carrot mac and cheese|Add for Pip: Beef stew/ })
     .first()
     .click();
   await page
@@ -127,7 +127,7 @@ test("first-time parent: onboarding → order for two kids → allergy confirmat
     .click(); // a second portion (over the delivery minimum)
   await page.getByRole("tab", { name: /Quinn/ }).click();
   await page
-    .getByRole("button", { name: /Add for Quinn: Turkey & avocado wrap|Add for Quinn: Black bean quesadilla/ })
+    .getByRole("button", { name: /Add for Quinn: Turkey chili|Add for Quinn: Chicken fajitas/ })
     .first()
     .click();
   await expect(page.getByText("3 meals")).toBeVisible();
@@ -178,13 +178,13 @@ test("first-time parent: onboarding → order for two kids → allergy confirmat
   expect(orders![0]!.total_cents).toBeGreaterThan(0);
 });
 
-test("a peanut-allergic child cannot be given a peanut meal (UI and database)", async ({ page }) => {
-  const fam = await makeFamily([{ name: "Nutty", allergies: ["peanuts"] }]);
+test("a milk-allergic child cannot be given a meal with milk (UI and database)", async ({ page }) => {
+  const fam = await makeFamily([{ name: "Moo", allergies: ["milk"] }]);
   await goToOrder(page, fam.email);
-  const card = page.getByRole("listitem").filter({ hasText: "Peanut noodle bowl" });
-  await expect(card.getByText("Unavailable for Nutty")).toBeVisible();
-  await expect(card.getByText(/Contains Peanuts, which is on Nutty's allergy list/)).toBeVisible();
-  await expect(card.getByRole("button", { name: /Add for Nutty/ })).toHaveCount(0);
+  const card = page.getByRole("listitem").filter({ hasText: "Butternut squash & carrot mac and cheese" });
+  await expect(card.getByText("Unavailable for Moo")).toBeVisible();
+  await expect(card.getByText(/Contains Milk, which is on Moo's allergy list/)).toBeVisible();
+  await expect(card.getByRole("button", { name: /Add for Moo/ })).toHaveCount(0);
 
   // Bypass the UI: call the database function with the parent's own session.
   const week = await openWeek();
@@ -202,7 +202,7 @@ test("a peanut-allergic child cannot be given a peanut meal (UI and database)", 
     p_items: [
       {
         child_id: fam.childIds[0],
-        menu_item_id: await mealId("peanut-noodle-bowl"),
+        menu_item_id: await mealId("butternut-squash-carrot-mac-and-cheese"),
         quantity: 1,
         delivery_date: week.delivery_dates[0],
       },
@@ -235,8 +235,8 @@ test("repeat last week fills the cart in one tap from the account home", async (
     .order("week_start", { ascending: false })
     .limit(1)
     .single();
-  const mac = await mealId("baked-mac-and-cheese");
-  const gone = await mealId("salmon-sweet-potato"); // may not be on this week's menu → swap
+  const mac = await mealId("butternut-squash-carrot-mac-and-cheese");
+  const gone = await mealId("salmon-cakes"); // may not be on this week's menu → swap
   const { data: order } = await admin
     .from("orders")
     .insert({
@@ -254,8 +254,8 @@ test("repeat last week fills the cart in one tap from the account home", async (
       menu_item_id: mac,
       delivery_date: earlier!.week_start,
       quantity: 1,
-      unit_price_cents: 895,
-      item_name: "Baked mac & cheese",
+      unit_price_cents: 3000,
+      item_name: "Butternut squash & carrot mac and cheese",
     },
     {
       order_id: order!.id,
@@ -263,8 +263,8 @@ test("repeat last week fills the cart in one tap from the account home", async (
       menu_item_id: gone,
       delivery_date: earlier!.week_start,
       quantity: 1,
-      unit_price_cents: 1095,
-      item_name: "Salmon bites & sweet potato",
+      unit_price_cents: 3000,
+      item_name: "Salmon cakes",
     },
   ]);
 
@@ -310,7 +310,7 @@ test("ordering after the cutoff is rejected by the server even if the UI is bypa
       p_items: [
         {
           child_id: fam.childIds[0],
-          menu_item_id: await mealId("baked-mac-and-cheese"),
+          menu_item_id: await mealId("butternut-squash-carrot-mac-and-cheese"),
           quantity: 1,
           delivery_date: week.delivery_dates[0],
         },

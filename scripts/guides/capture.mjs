@@ -86,10 +86,13 @@ async function shot(page, name, path) {
     await shot(p, n, path);
   await p.goto(`${BASE}/order`);
   await p.waitForLoadState("networkidle");
-  await p.getByText("Unavailable for Maya").first().scrollIntoViewIfNeeded();
+  // Leo is allergic to milk, so meals with milk are blocked for him.
+  await p.getByRole("tab", { name: /Leo/ }).click();
+  await p.getByText("Unavailable for Leo").first().scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, 150));
   await shot(p, "f-blocked");
   await p.evaluate(() => window.scrollTo(0, 0));
+  await p.getByRole("tab", { name: /Maya/ }).click();
   const add = p.getByRole("button", { name: "Add for Maya" });
   await add.first().scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, 200));

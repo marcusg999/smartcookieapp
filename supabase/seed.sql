@@ -95,74 +95,19 @@ insert into public.delivery_zones (id, name, zip_codes, fee_cents, free_over_cen
   ('d1000000-0000-4000-8000-000000000001', 'Pasadena & Altadena', '{91101,91103,91104,91105,91106,91107,91001}', 499, 6000, 2500, '{1,2,3,4,5}', '7:00–8:30am', 1),
   ('d1000000-0000-4000-8000-000000000002', 'Silver Lake, Echo Park & Los Feliz', '{90026,90027,90039,90029}', 699, 8000, 3000, '{1,3,5}', '7:30–9:00am', 2);
 
--- ── Menu items (~20) ─────────────────────────────────────────────────────────
--- (slug, name, short, category, price, school price, snack, art, contains, may contain, badges)
-create temp table seed_items (slug text, name text, short text, category text, price int, school_price int, snack bool,
-  art text, contains text[], may text[], badges text[]) on commit drop;
-insert into seed_items values
-  ('baked-mac-and-cheese', 'Baked mac & cheese', 'Elbow pasta, sharp cheddar and hidden butternut squash.', 'mains', 895, 650, false, 'pasta', '{milk,wheat}', '{}', '{vegetarian,kid-favorite}'),
-  ('turkey-avocado-wrap', 'Turkey & avocado wrap', 'Whole-wheat tortilla, roast turkey, avocado and crunchy lettuce.', 'mains', 925, 675, false, 'wrap', '{wheat}', '{sesame}', '{dairy-free,nut-free}'),
-  ('chicken-veggie-wrap', 'Chicken veggie wrap', 'Grilled chicken, peppers and a mild yogurt sauce.', 'mains', 925, 675, false, 'wrap', '{wheat,milk}', '{}', '{nut-free}'),
-  ('broccoli-cheddar-bake', 'Broccoli cheddar bake', 'Golden top, soft middle, lots of green.', 'mains', 875, 625, false, 'broccoli', '{milk,eggs}', '{wheat}', '{vegetarian}'),
-  ('veggie-pasta-salad', 'Veggie pasta salad', 'Spiral pasta, peas and cherry tomatoes with olive oil.', 'mains', 825, 600, false, 'pasta', '{wheat}', '{}', '{vegan,dairy-free,nut-free}'),
-  ('teriyaki-chicken-rice', 'Teriyaki chicken & rice', 'Brown rice, glazed chicken thigh, steamed edamame.', 'mains', 975, 700, false, 'broccoli', '{soy,wheat,sesame}', '{}', '{dairy-free,kid-favorite}'),
-  ('salmon-sweet-potato', 'Salmon bites & sweet potato', 'Oven-baked salmon bites with roasted sweet potato wedges.', 'mains', 1095, 795, false, 'carrots', '{fish}', '{}', '{gluten-free,dairy-free}'),
-  ('turkey-meatballs-marinara', 'Turkey meatballs marinara', 'Tender turkey meatballs, slow tomato sauce, quinoa.', 'mains', 950, 690, false, 'pasta', '{eggs}', '{wheat}', '{gluten-free,dairy-free,kid-favorite}'),
-  ('black-bean-quesadilla', 'Black bean quesadilla', 'Black beans, corn and mild cheese in a crisp tortilla.', 'mains', 850, 615, false, 'wrap', '{wheat,milk}', '{}', '{vegetarian,kid-favorite}'),
-  ('peanut-noodle-bowl', 'Peanut noodle bowl', 'Wheat noodles, crunchy veg and a mild peanut sauce.', 'mains', 925, 675, false, 'pasta', '{peanuts,wheat,soy}', '{}', '{vegetarian}'),
-  ('chickpea-curry-rice', 'Mild chickpea curry & rice', 'Coconut chickpea curry with basmati rice. Gently spiced.', 'mains', 875, 625, false, 'broccoli', '{}', '{tree-nuts}', '{vegan,gluten-free,dairy-free}'),
-  ('garden-broccoli-bites', 'Garden broccoli bites', 'Roasted florets with lemon and olive oil.', 'sides', 395, 275, false, 'broccoli', '{}', '{}', '{vegan,gluten-free,dairy-free,nut-free}'),
-  ('carrot-sticks-hummus', 'Carrot sticks & hummus', 'Sweet carrots with house-made hummus.', 'sides', 425, 300, false, 'carrots', '{sesame}', '{}', '{vegan,gluten-free,dairy-free}'),
-  ('rainbow-carrot-slaw', 'Rainbow carrot slaw', 'Shredded carrots and apple with honey-lime dressing.', 'sides', 395, 275, false, 'carrots', '{}', '{}', '{vegetarian,gluten-free,dairy-free,nut-free}'),
-  ('cucumber-edamame-salad', 'Cucumber edamame salad', 'Crunchy cucumber, edamame, rice vinegar.', 'sides', 425, 300, false, 'broccoli', '{soy}', '{sesame}', '{vegan,gluten-free,dairy-free}'),
-  ('apple-slices-sunbutter', 'Apple slices & sunflower butter', 'Crisp apple with nut-free sunflower seed butter.', 'snacks', 350, 250, true, 'apple', '{}', '{}', '{vegan,gluten-free,dairy-free,nut-free}'),
-  ('oat-apple-cookie', 'Oat & apple cookie', 'Our namesake. Sweetened with fruit.', 'snacks', 295, 200, true, 'cookie', '{wheat,eggs}', '{milk}', '{vegetarian,kid-favorite}'),
-  ('yogurt-berry-parfait', 'Yogurt berry parfait', 'Greek yogurt, berries and crunchy oat granola.', 'snacks', 450, 325, true, 'apple', '{milk}', '{tree-nuts,wheat}', '{vegetarian}'),
-  ('veggie-mini-muffins', 'Veggie mini muffins', 'Zucchini and carrot muffins, lightly sweet.', 'snacks', 375, 265, true, 'cookie', '{wheat,eggs,milk}', '{}', '{vegetarian,nut-free}'),
-  ('strawberry-banana-smoothie', 'Strawberry banana smoothie', 'Fruit and oat milk. Nothing else.', 'drinks', 450, 325, false, 'apple', '{}', '{}', '{vegan,gluten-free,dairy-free,nut-free}'),
-  ('vanilla-oat-milk', 'Vanilla oat milk', 'Lightly sweetened oat milk carton.', 'drinks', 250, 175, false, 'cookie', '{}', '{wheat}', '{vegan,dairy-free,nut-free}');
-
-insert into public.menu_items (name, slug, short_description, category_id, base_price_cents, school_price_cents, is_snack,
-                               portion_label, ingredients, nutrition)
-select si.name, si.slug, si.short, c.id, si.price, si.school_price, si.snack,
-       case when si.category = 'drinks' then '8 oz' when si.snack then 'Snack size' else 'Kid size' end,
-       'See label for full ingredients.',
-       jsonb_build_object('calories', 200 + (si.price % 7) * 40, 'protein_g', 5 + (si.price % 5) * 3)
-from seed_items si join public.menu_categories c on c.slug = si.category;
-
-insert into public.menu_item_images (menu_item_id, storage_path, alt_text, is_primary)
-select m.id, 'placeholder:' || si.art, si.name || ' (illustration)', true
-from seed_items si join public.menu_items m on m.slug = si.slug;
-
-insert into public.menu_item_allergens (menu_item_id, allergen_id, presence)
-select m.id, a.id, 'contains'::public.allergen_presence from seed_items si join public.menu_items m on m.slug = si.slug
-  cross join lateral unnest(si.contains) as x(slug) join public.allergens a on a.slug = x.slug
-union all
-select m.id, a.id, 'may_contain'::public.allergen_presence from seed_items si join public.menu_items m on m.slug = si.slug
-  cross join lateral unnest(si.may) as x(slug) join public.allergens a on a.slug = x.slug;
-
-insert into public.menu_item_badges (menu_item_id, badge_id)
-select m.id, b.id from seed_items si join public.menu_items m on m.slug = si.slug
-  cross join lateral unnest(si.badges) as x(slug) join public.dietary_badges b on b.slug = x.slug;
-
--- ── Templates (Week A / Week B rotation) ─────────────────────────────────────
+-- ── Menu ─────────────────────────────────────────────────────────────────────
+-- The real menu (Hannah's dinners and breakfasts) comes from
+-- supabase/menu-smart-cookie.sql, which runs before this file
+-- (config.toml [db.seed] sql_paths). Here: one template with every meal,
+-- in a weekly rotation.
 insert into public.menu_templates (id, name, description, rotation_position) values
-  ('e1000000-0000-4000-8000-000000000001', 'Week A · Comfort classics', 'Mac & cheese, wraps and bakes.', 1),
-  ('e1000000-0000-4000-8000-000000000002', 'Week B · World tour', 'Teriyaki, curry, quesadillas and salmon.', 2);
+  ('e1000000-0000-4000-8000-000000000001', 'Smart Cookie menu', 'Every dinner and breakfast, every week.', 1);
 
 insert into public.menu_template_items (menu_template_id, menu_item_id, sort_order, capacity)
-select 'e1000000-0000-4000-8000-000000000001', m.id, x.ord, case when m.slug = 'baked-mac-and-cheese' then 120 end
-from unnest(array['baked-mac-and-cheese', 'turkey-avocado-wrap', 'broccoli-cheddar-bake', 'veggie-pasta-salad',
-  'turkey-meatballs-marinara', 'peanut-noodle-bowl', 'garden-broccoli-bites', 'rainbow-carrot-slaw', 'apple-slices-sunbutter', 'oat-apple-cookie',
-  'strawberry-banana-smoothie']) with ordinality as x(slug, ord)
-join public.menu_items m on m.slug = x.slug;
-
-insert into public.menu_template_items (menu_template_id, menu_item_id, sort_order)
-select 'e1000000-0000-4000-8000-000000000002', m.id, x.ord
-from unnest(array['teriyaki-chicken-rice', 'peanut-noodle-bowl', 'chickpea-curry-rice', 'black-bean-quesadilla', 'salmon-sweet-potato',
-  'chicken-veggie-wrap', 'carrot-sticks-hummus', 'cucumber-edamame-salad', 'yogurt-berry-parfait', 'veggie-mini-muffins',
-  'vanilla-oat-milk']) with ordinality as x(slug, ord)
-join public.menu_items m on m.slug = x.slug;
+select 'e1000000-0000-4000-8000-000000000001', m.id, row_number() over (order by c.sort_order, m.created_at, m.name),
+       case when m.slug = 'butternut-squash-carrot-mac-and-cheese' then 120 end
+from public.menu_items m join public.menu_categories c on c.id = m.category_id
+where m.archived_at is null and c.slug in ('dinner', 'breakfast');
 
 -- ── Three published weeks, starting next Monday (alternating A/B) ────────────
 update public.site_settings set rotation_anchor_week = (date_trunc('week', now() at time zone 'America/Los_Angeles')::date + 7);
@@ -216,7 +161,7 @@ begin
   union all select 'cd000000-0000-4000-8000-000000000003', id, 'intolerance' from public.allergens where slug = 'wheat';
 
   insert into public.favorites (household_id, child_id, menu_item_id)
-  select v_h1, 'cd000000-0000-4000-8000-000000000001', id from public.menu_items where slug = 'baked-mac-and-cheese';
+  select v_h1, 'cd000000-0000-4000-8000-000000000001', id from public.menu_items where slug = 'butternut-squash-carrot-mac-and-cheese';
 
   insert into public.standing_orders (organization_id, classroom_id, name, weekdays, start_date, quantity_mode, menu_selection_mode, status, notes)
   values (v_org, 'c1000000-0000-4000-8000-000000000001', 'Sunflowers daily lunch', '{1,2,3,4,5}',
@@ -237,18 +182,18 @@ begin
                              delivery_fee_cents, total_cents, allergy_confirmed_at, placed_at)
   values (v_h1, v_week, 'paid', 'delivery',
           '{"line1":"450 Orange Grove Blvd","city":"Pasadena","state":"CA","zip":"91105"}',
-          'd1000000-0000-4000-8000-000000000001', 1790, 499, 2289, now(), now())
+          'd1000000-0000-4000-8000-000000000001', 6000, 0, 6000, now(), now())
   returning id into v_order;
   insert into public.order_items (order_id, child_id, classroom_id, menu_item_id, delivery_date, quantity, unit_price_cents, item_name, allergens_contained, may_contain, badges)
   select v_order, 'cd000000-0000-4000-8000-000000000001'::uuid, 'c1000000-0000-4000-8000-000000000002'::uuid, m.id,
          (select delivery_dates[1] from public.menu_weeks where id = v_week), 1, m.base_price_cents, m.name,
-         '{Milk,Wheat}'::text[], '{}'::text[], '{Vegetarian,"Kid Favorite"}'::text[]
-  from public.menu_items m where m.slug = 'baked-mac-and-cheese'
+         '{Milk,Wheat}'::text[], '{}'::text[], '{}'::text[]
+  from public.menu_items m where m.slug = 'butternut-squash-carrot-mac-and-cheese'
   union all
   select v_order, 'cd000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000002', m.id,
          (select delivery_dates[3] from public.menu_weeks where id = v_week), 1, m.base_price_cents, m.name,
-         '{Milk,Eggs}', '{Wheat}', '{Vegetarian}'
-  from public.menu_items m where m.slug = 'broccoli-cheddar-bake';
+         '{Eggs,Milk}', '{}', '{}'
+  from public.menu_items m where m.slug = 'egg-bites-feta-spinach';
 end;
 $$;
 
@@ -264,24 +209,5 @@ update public.site_settings set contact_email = 'hello@smartcookie.test', contac
 
 insert into public.pilot_invites (code, email) values ('PILOT-FAMILY-01', null), ('PILOT-SCHOOL-01', 'school@smartcookie.test');
 
--- Group 3d demo: ingredients per portion for a few meals (cook list roll-up).
-insert into public.ingredients (name, unit) values
-  ('Elbow pasta', 'g'), ('Sharp cheddar', 'g'), ('Milk', 'ml'), ('Butternut squash', 'g'),
-  ('Broccoli', 'g'), ('Brown rice', 'g'), ('Chicken thigh', 'g'), ('Edamame', 'g'),
-  ('Whole-wheat tortilla', 'each'), ('Black beans', 'g'), ('Corn', 'g')
-on conflict do nothing;
-insert into public.menu_item_ingredients (menu_item_id, ingredient_id, quantity)
-select m.id, i.id, v.qty
-from (values
-  ('baked-mac-and-cheese', 'Elbow pasta', 'g', 80), ('baked-mac-and-cheese', 'Sharp cheddar', 'g', 40),
-  ('baked-mac-and-cheese', 'Milk', 'ml', 60), ('baked-mac-and-cheese', 'Butternut squash', 'g', 50),
-  ('broccoli-cheddar-bake', 'Broccoli', 'g', 90), ('broccoli-cheddar-bake', 'Sharp cheddar', 'g', 35),
-  ('broccoli-cheddar-bake', 'Milk', 'ml', 40),
-  ('teriyaki-chicken-rice', 'Brown rice', 'g', 70), ('teriyaki-chicken-rice', 'Chicken thigh', 'g', 90),
-  ('teriyaki-chicken-rice', 'Edamame', 'g', 30),
-  ('black-bean-quesadilla', 'Whole-wheat tortilla', 'each', 1), ('black-bean-quesadilla', 'Black beans', 'g', 60),
-  ('black-bean-quesadilla', 'Corn', 'g', 30), ('black-bean-quesadilla', 'Sharp cheddar', 'g', 25)
-) as v(slug, ing, unit, qty)
-join public.menu_items m on m.slug = v.slug
-join public.ingredients i on lower(i.name) = lower(v.ing) and i.unit = v.unit
-on conflict do nothing;
+-- Ingredients per portion are left for the owner to enter (Menu → Items →
+-- a meal → Ingredients for the cook list): we never invent her recipes.
