@@ -216,10 +216,12 @@ function InviteLinkPanel({ email, link, onDone }: { email: string; link: string;
       </div>
       <ul className="list-disc space-y-1 pl-5 text-sm">
         <li>
-          Send it to <strong>{email}</strong> only, privately (a text or a direct message). Anyone who opens it signs in as
-          them.
+          Send it to <strong>{email}</strong> only, privately (a text or a direct message). Anyone who opens it signs in
+          as them.
         </li>
-        <li>It works once and expires soon (10 minutes with the recommended Supabase setting). Make a new one if needed.</li>
+        <li>
+          It works once and expires soon (10 minutes with the recommended Supabase setting). Make a new one if needed.
+        </li>
         <li>When they open it they set up their authenticator app, then they&apos;re in.</li>
       </ul>
       <Button type="button" variant="ghost" size="sm" onClick={onDone}>

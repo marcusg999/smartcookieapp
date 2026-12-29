@@ -69,7 +69,9 @@ export async function inviteStaff(input: { email: string; role: string }): Promi
 // accounts or staff who have never signed in, it is never stored or logged
 // (the audit entry records that a link was made, not the link), and it
 // expires with Supabase's email-link lifetime.
-async function inviteLinkFor(email: string): Promise<{ link: string; userId: string } | { error: ActionResult<never> }> {
+async function inviteLinkFor(
+  email: string,
+): Promise<{ link: string; userId: string } | { error: ActionResult<never> }> {
   // Service role: generating an invite link is an Auth admin API call with no
   // RLS equivalent. Callers have already checked owner + AAL2 + fresh step-up.
   const { data, error } = await createAdminClient().auth.admin.generateLink({ type: "invite", email });
@@ -134,11 +136,16 @@ export async function resendStaffInviteLink(input: { userId: string }): Promise<
     (m) => m.user_id === userId.data,
   );
   if (!member) return fail("validation", "That person isn't on the staff list.");
-  if (member.last_sign_in_at) return fail("validation", "They've already signed in, so they don't need an invite link.");
+  if (member.last_sign_in_at)
+    return fail("validation", "They've already signed in, so they don't need an invite link.");
 
   const made = await inviteLinkFor(member.email);
   if ("error" in made) return made.error;
-  await audit("staff.invite_link_created", { entityType: "user", entityId: member.user_id, metadata: { existing: true } });
+  await audit("staff.invite_link_created", {
+    entityType: "user",
+    entityId: member.user_id,
+    metadata: { existing: true },
+  });
   return { ok: true, data: made.link, message: "Invite link created." };
 }
 
