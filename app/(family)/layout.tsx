@@ -5,6 +5,7 @@ import { Toaster } from "@/components/admin/toaster";
 import { Logo } from "@/components/layout/logo";
 import { NavLink } from "@/components/layout/nav-link";
 import { FeedbackWidget } from "@/components/family/feedback-widget";
+import { InstallPrompt } from "@/components/family/install-prompt";
 import { getContent } from "@/lib/content/content";
 import { createClient } from "@/lib/supabase/server";
 
@@ -47,6 +48,7 @@ export default async function FamilyLayout({ children }: LayoutProps<"/">) {
           transitions dropped what a parent typed while one was running (a
           server refresh after "Continue" started one; see docs/group-4.md). */}
       <main id="main" className="flex-1 px-4 pt-8 pb-28 md:pb-14">
+        <InstallPrompt copy={c.group("install.")} />
         {children}
       </main>
       <nav

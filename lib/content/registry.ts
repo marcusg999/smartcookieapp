@@ -880,6 +880,18 @@ export const CONTENT_GROUPS: ContentGroup[] = [
     ],
   },
   {
+    id: "install",
+    label: "Install the app (home-screen card)",
+    items: [
+      t("install.title", "Get the Smart Cookie app", "Heading"),
+      t("install.body", "Add it to your home screen to order in a tap. No app store needed.", "Text"),
+      t("install.button", "Install", "Button (Android and computers)"),
+      t("install.ios_step1", "Tap the Share button in Safari", "iPhone: step 1"),
+      t("install.ios_step2", "Choose \u201cAdd to Home Screen\u201d", "iPhone: step 2"),
+      t("install.dismiss", "Not now", "Close button (screen readers)"),
+    ],
+  },
+  {
     id: "guides",
     label: "How-to guides",
     items: [
