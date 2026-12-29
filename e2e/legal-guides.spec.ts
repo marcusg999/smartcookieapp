@@ -69,5 +69,5 @@ test("the staff guide is for signed-in staff only, and the owner sees every plan
 
   // Regression: the plans list was empty (ambiguous subscriptions → plans join).
   await page.goto("/admin/plans");
-  await expect(page.getByText("3 Lunches / week / child")).toBeVisible();
+  await expect(page.getByText("5 meal boxes a week")).toBeVisible();
 });

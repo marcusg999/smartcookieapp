@@ -115,7 +115,7 @@ test("out of order: invoice.paid before subscription.created still creates allow
 }) => {
   const userId = await createUser(uniqueEmail("whsub"));
   const { data: hm } = await admin.from("household_members").select("household_id").eq("user_id", userId).single();
-  const { data: plan } = await admin.from("plans").select("id").eq("slug", "3-lunches-week").single();
+  const { data: plan } = await admin.from("plans").select("id").eq("slug", "five-boxes-week").single();
   const { data: sub } = await admin
     .from("subscriptions")
     .insert({ household_id: hm!.household_id, plan_id: plan!.id, status: "incomplete" })
@@ -178,7 +178,7 @@ test("out of order: invoice.paid before subscription.created still creates allow
 test("invoice.payment_failed queues the update-your-card email", async ({ request }) => {
   const userId = await createUser(uniqueEmail("dun"));
   const { data: hm } = await admin.from("household_members").select("household_id").eq("user_id", userId).single();
-  const { data: plan } = await admin.from("plans").select("id").eq("slug", "3-lunches-week").single();
+  const { data: plan } = await admin.from("plans").select("id").eq("slug", "five-boxes-week").single();
   const { data: sub } = await admin
     .from("subscriptions")
     .insert({ household_id: hm!.household_id, plan_id: plan!.id, status: "active" })

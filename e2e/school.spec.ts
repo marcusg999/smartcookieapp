@@ -116,7 +116,7 @@ test("new school: details → standing order → weekly order, then change a day
   // It's already this week's order: 10 meals a day.
   await page.goto(`/school/orders?week=${week.id}`);
   const panel = page.locator("section").filter({ has: page.getByRole("heading", { name: "Kiwi lunch" }) });
-  await expect(panel.getByText("10 meals · 0 allergy-safe").first()).toBeVisible();
+  await expect(panel.getByText("10 meals · 0 allergy swaps").first()).toBeVisible();
 
   // Field trip: 5 children on day 1.
   const row1 = panel
@@ -126,7 +126,7 @@ test("new school: details → standing order → weekly order, then change a day
   await row1.getByText("Change this day").click();
   await row1.getByLabel("Headcount that day").fill("5");
   await row1.getByRole("button", { name: "Update" }).click();
-  await expect(row1.getByText("5 meals · 0 allergy-safe")).toBeVisible();
+  await expect(row1.getByText("5 meals · 0 allergy swaps")).toBeVisible();
   const { data: order } = await admin
     .from("orders")
     .select("total_cents, order_items ( quantity, unit_price_cents )")

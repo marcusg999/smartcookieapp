@@ -54,11 +54,29 @@ That errs on the safe side (it blocks more, not less), but recipes usually conta
 | Overnight oats                           | none              | Made with milk or a plant milk (soy, tree nuts)? Oats processed with wheat?                                                  |
 | Coconut chia pudding                     | none              | What's in the GrrNola (wheat, tree nuts, peanuts, seeds)? Is "GrrNola" the right name?                                       |
 
+## Plans, minimum and wording
+
+`supabase/plans-smart-cookie.sql` (`pnpm db:plans`, or paste it into the SQL Editor) sets up the rest of the order form. It is safe to re-run and never overwrites the owner's edits.
+
+- **Plans:** "5 meal boxes a week" ($150) and "10 meal boxes a week" ($300), for the household, extra boxes $30. The sample lunch plans are retired (archived; anyone on one keeps it).
+- **Minimum:** the two demo delivery zones go to a $120 minimum order (four boxes). Locally the test data keeps its low sample minimums so automated tests can check out a single meal.
+- **Wording** is in `supabase/wording-smart-cookie.sql` (`pnpm db:wording`): the home page and "How it works" say dinner instead of lunch, and the hero caption names the butternut mac and cheese. School pages still say lunch (schools order class lunches).
+
+## Allergy wording
+
+Hannah takes children's allergies seriously but can't promise a meal won't meet an allergen. The site, school portal, policy pages, plan email and guides therefore never say "allergy-safe", "allergen-free" or "checked". They say:
+
+- meals list the allergens in their ingredients, to the best of our knowledge;
+- a meal that lists one of a child's allergens is flagged and can't be added for that child (the app still enforces this);
+- the kitchen handles common allergens and uses shared equipment, so cross-contact can't be ruled out.
+
+School orders show "allergy swaps" and "Without Sesame" rather than "allergy-safe". Kitchen screens (staff only) still say "prepare allergy-safe" as an instruction to the cook. **Hannah should have a lawyer review the final wording,** especially the Allergy Policy and Terms (Admin → Pages).
+
 ## Things the order form says that the app doesn't do yet
 
-These need Hannah's decision. Nothing was changed for them.
+These need Hannah's decision.
 
-- **A box feeds two small children.** The app orders per child, so a family with two children would order two boxes. Options: order per household instead, or keep per child and price per child.
-- **4-meal minimum and 5–10 meals a week** for the trial. The app has a minimum order **amount** per delivery zone (Admin → Zones). $120 would match four $30 boxes. There's no "5–10 meals" rule.
+- **A box feeds two small children.** Meals are still chosen per child, so a family with two children who wants one shared box picks it for one child. Options: order per household, or keep per child and price per child.
+- **5–10 meals a week.** The plans offer 5 or 10; there's no rule stopping a family ordering 4 à la carte (above the $120 minimum) or more than 10.
 - **Weekly or twice-weekly delivery.** Delivery days come from each zone and week.
-- **Plans** (Admin → Plans) still show the sample "3 / 5 lunches a week" plans and prices. They should match the meal-box pricing before families subscribe.
+- **Delivery fee.** The demo zones still charge $4.99 / $6.99 under $60 / $80, which the $120 minimum makes free in practice. Set the fee in Admin → Zones if Hannah charges one.

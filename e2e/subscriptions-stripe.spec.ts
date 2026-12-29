@@ -52,7 +52,7 @@ test("plan lifecycle with a test clock: allowances, skip credit, pause, renewal,
     // 1) Start the plan in the app: it creates the Stripe subscription and the payment step.
     await signInWithPassword(page, email, "/subscription");
     await expect(page).toHaveURL(/\/subscription/);
-    const card = page.getByRole("listitem").filter({ hasText: "3 Lunches / week / child" });
+    const card = page.getByRole("listitem").filter({ hasText: "5 meal boxes a week" });
     // California ARL: the disclosure sits next to the button and consent is required.
     await expect(card.getByText(/renews automatically every week/)).toBeVisible();
     await card.getByRole("checkbox", { name: /renews automatically/ }).check();

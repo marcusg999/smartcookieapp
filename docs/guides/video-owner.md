@@ -41,7 +41,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
 - **On-screen text:** “Menu items & allergens”
 - **Visual:** the laptop browser screen `docs/guides/screens/a-menu.jpg` slides in on a mint background; zoom slowly toward the key area.
 - **Callouts (pop in one by one):**
-  - Tick every allergen a meal contains. This is what blocks unsafe orders.
+  - Tick every allergen a meal contains. This is what stops it being added for a child with that allergy.
   - Add custom allergens, badges and categories under Menu.
   - Archive a meal instead of deleting it; past orders keep their details.
 
