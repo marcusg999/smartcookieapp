@@ -3,4 +3,13 @@ ignoredBuiltDependencies:
   - unrs-resolver
 overrides:
   # Phase 10: patched minimatch for the shadcn CLI (dev only, GHSA-g3hv-75wg-m249).
-  "@ts-morph/common>minimatch": ^11.0.1
+  "@ts-morph/common>minimatch": ^11.0.10
+  # Advisories published Dec 2026 (all transitive):
+  # cross-spawn (eslint, shadcn CLI; Windows-only injection), ws + engine.io
+  # (react-email preview server, dev only), minimatch (Sentry build plugin),
+  # domutils (htmlparser2 under html-to-text, used for plain-text emails).
+  "cross-spawn@7": ^7.1.1
+  "ws@8": ^8.23.0
+  "engine.io@6": ^6.6.13
+  "minimatch@11": ^11.0.10
+  "htmlparser2@10>domutils": ^4.1.2
