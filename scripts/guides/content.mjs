@@ -7,7 +7,7 @@ export const family = {
   file: "public/guides/smart-cookie-family-guide.pdf",
   title: "Your Smart Cookie quick-start guide",
   kicker: "For families",
-  coverLine: "Lunch, handled. Set up once, then order the whole week in a couple of minutes.",
+  coverLine: "Dinner, handled. Set up once, then order the whole week in a couple of minutes.",
   coverShot: "f-home.jpg",
   overview: {
     title: "How it works",
@@ -58,8 +58,8 @@ export const family = {
     {
       color: "berry",
       title: "Add allergies & diets",
-      fun: ["Safety first", "Allergies you add here are checked on every meal, every week."],
-      line: "List every allergy for each child. Meals that contain them are blocked automatically.",
+      fun: ["Tell us once", "We flag meals that list them, every week."],
+      line: "List every allergy for each child. Meals that list one can't be added for that child.",
       shot: "f-children.jpg",
       tips: [
         "Mark severe allergies as severe; they're flagged in red in the kitchen.",
@@ -81,13 +81,13 @@ export const family = {
     },
     {
       color: "berry",
-      title: "Allergy safety, built in",
+      title: "Allergy flags, built in",
       fun: ["In the kitchen", "Your child's allergies are printed in red on their meal label."],
-      line: "If a meal contains something on your child's allergy list, it can't be added, and we tell you why.",
+      line: "If a meal lists something on your child's allergy list, it can't be added for them, and we tell you why.",
       shot: "f-blocked.jpg",
       tips: [
         "“May contain” warnings are shown on every meal.",
-        "Our kitchen handles common allergens, so we never promise “allergen-free”.",
+        "Our kitchen handles common allergens and uses shared equipment, so we can't rule out cross-contact or promise “allergen-free”.",
         "Questions about an ingredient? Ask us before ordering.",
       ],
     },
@@ -165,7 +165,7 @@ export const family = {
       ["Account", "Orders, email preferences, security and privacy.", "sky"],
     ],
     legal:
-      "Smart Cookie's kitchen handles common allergens. We list allergens on every meal but can't guarantee any meal is free of an allergen. Always check labels, and talk with your child's doctor about severe allergies.",
+      "Smart Cookie's kitchen handles common allergens and uses shared equipment. We list allergens on every meal but can't guarantee any meal is free of an allergen or rule out cross-contact. Always check labels, and talk with your child's doctor about severe allergies.",
   },
 };
 
@@ -217,7 +217,7 @@ export const owner = {
       shot: "a-menu.jpg",
       wide: true,
       tips: [
-        "Tick every allergen a meal contains. This is what blocks unsafe orders.",
+        "Tick every allergen a meal contains. This is what stops it being added for a child with that allergy.",
         "Add custom allergens, badges and categories under Menu.",
         "Archive a meal instead of deleting it; past orders keep their details.",
       ],

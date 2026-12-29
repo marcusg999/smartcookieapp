@@ -28,6 +28,13 @@ Do every step on **staging first** (the dry run), then repeat on production. Tic
   ```bash
   SUPABASE_DB_URL='<direct connection string>' pnpm db:menu
   ```
+- [ ] Meal-box plans ($150 / $300 a week) and the updated wording. Both are safe to re-run and skip anything the owner has edited. (`db:plans` only raises the two demo zones' minimum; set real zones' minimums in Admin → Zones.)
+  ```bash
+  SUPABASE_DB_URL='<direct connection string>' pnpm db:plans
+  ```
+  ```bash
+  SUPABASE_DB_URL='<direct connection string>' pnpm db:wording
+  ```
 - [ ] Check `pg_cron` jobs exist (Database → Cron): expire-pending-orders, auto-fill, close-due-weeks, cutoff-reminders, renewal-reminders, owner summaries, school invoices, purge-closed-households.
 - [ ] **Advisors**: Database → Advisors (Security and Performance). Expected: only the accepted "multiple permissive policies" and the three intended "RLS enabled, no policy" items (see `docs/security-review.md`). Anything else: stop and fix.
 - [ ] Auth → Hooks: enable the **Custom Access Token Hook** (`public.custom_access_token_hook`).

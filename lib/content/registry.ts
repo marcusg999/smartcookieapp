@@ -40,13 +40,13 @@ const FAMILY_CONTENT_GROUPS: ContentGroup[] = [
     items: [
       t(
         "home.marquee",
-        "Chef-made · Veggie-packed · Allergy-checked · Fresh every week · Labelled for each child · Delivered or dropped at school",
+        "Chef-made · Veggie-packed · Allergy-aware · Fresh every week · Labelled for each child · Delivered or dropped at school",
         "Scrolling ribbon (separate items with ·)",
       ),
       t("home.plans.title", "Pick how you order", "Plans heading"),
       t(
         "home.plans.subtitle",
-        "Order à la carte when it suits you, or subscribe and lunch is sorted every week.",
+        "Order à la carte when it suits you, or subscribe and dinner is sorted every week.",
         "Plans text",
       ),
       t("home.plans.a_la_carte_title", "À la carte", "À la carte card heading"),
@@ -58,7 +58,7 @@ const FAMILY_CONTENT_GROUPS: ContentGroup[] = [
       t("home.testimonials.title", "Parents say", "Testimonials heading"),
       t("home.faq.title", "Quick answers", "FAQ teaser heading"),
       cta("home.faq.cta", "All questions", "/faq", "FAQ teaser button"),
-      t("home.cta.title", "Lunch, handled. Every week.", "Closing call-to-action heading"),
+      t("home.cta.title", "Dinner, handled. Every week.", "Closing call-to-action heading"),
       t("home.cta.body", "Set up your kids once. Reorder in seconds after that.", "Closing call-to-action text"),
       cta("home.cta.button", "Get started", "/sign-up", "Closing call-to-action button"),
       t("home.week.cta", "See the full menu", "Link under the week's meals"),
@@ -103,12 +103,12 @@ const FAMILY_CONTENT_GROUPS: ContentGroup[] = [
       t("faq.empty", "No questions yet.", "When there are no FAQs"),
       t(
         "seo.site_description",
-        "Healthy, home-cooked meals for kids, delivered or dropped at school. Order the week in minutes, with allergies checked for every child.",
+        "Healthy, home-cooked meals for kids, delivered or dropped at school. Order the week in minutes, with each child's allergies on file.",
         "Search engine description (whole site)",
       ),
       t(
         "seo.menu_description",
-        "This week's chef-made menu for kids, with every allergen listed.",
+        "This week's chef-made menu for kids, with allergen information for each meal.",
         "Search description: menu",
       ),
       t(
@@ -163,7 +163,7 @@ const FAMILY_CONTENT_GROUPS: ContentGroup[] = [
       t("onb.kids_title", "Add your kids", "Step 3 heading"),
       t(
         "onb.kids_body",
-        "First name and allergies are all we need. Allergies block unsafe meals automatically.",
+        "First name and allergies are all we need. We flag meals that list one of their allergens.",
         "Step 3 text",
       ),
       t("onb.plan_title", "How would you like to order?", "Step 4 heading"),
@@ -183,7 +183,7 @@ const FAMILY_CONTENT_GROUPS: ContentGroup[] = [
     label: "Kids (profiles and allergies)",
     items: [
       t("kids.title", "Your kids", "Page heading"),
-      t("kids.subtitle", "Allergies here block unsafe meals for that child. Keep them up to date.", "Page text"),
+      t("kids.subtitle", "We flag meals that list one of your child's allergens. Keep these up to date.", "Page text"),
       t("kids.add", "Add a child", "Add child button"),
       t("kids.add_another", "Add another child", "Add another button"),
       t("kids.edit", "Edit", "Edit button"),
@@ -268,7 +268,7 @@ const FAMILY_CONTENT_GROUPS: ContentGroup[] = [
       t("order.repeat_done", "Last week's picks are in. Check the highlighted swaps.", "After repeat"),
       t("order.repeat_none", "No previous order to repeat yet.", "Nothing to repeat"),
       t("order.swapped", "Swapped from {from}", "Swap badge (use {from})"),
-      t("order.dropped", "{name} couldn't be repeated safely: {item}", "Dropped line (use {name} and {item})"),
+      t("order.dropped", "Not repeated for {name}: {item}", "Dropped line (use {name} and {item})"),
       t("order.fill_favorites", "Fill week with favourites", "Fill with favourites button"),
       t("order.fill_done", "Filled with favourites.", "After fill"),
       t("order.fill_none", "Save some favourites first (tap the heart).", "No favourites"),
@@ -561,7 +561,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         type: "text",
         default: "Private kids' chef · families & schools",
       },
-      { key: "home.hero.title", label: "Headline (first line)", type: "text", default: "Lunch," },
+      { key: "home.hero.title", label: "Headline (first line)", type: "text", default: "Dinner," },
       { key: "home.hero.title_highlight", label: "Headline (highlighted words)", type: "text", default: "handled." },
       {
         key: "home.hero.subtitle",
@@ -584,18 +584,18 @@ export const CONTENT_GROUPS: ContentGroup[] = [
       },
       {
         key: "home.hero.caption",
-        label: "Caption under the lunch tray",
+        label: "Caption under the meal tray",
         type: "text",
-        default: "Mac & cheese, broccoli, apple, carrots",
+        default: "Butternut squash & carrot mac and cheese, with veggies and fruit",
       },
       {
         key: "home.hero.caption_done",
         label: "Caption once the tray is packed",
         type: "text",
-        default: "Lunch packed. Allergies checked for every child.",
+        default: "Dinner packed and labelled for every child.",
       },
       { key: "home.hero.stamp", label: 'Stamp on the packed tray ("PACKED!")', type: "text", default: "PACKED!" },
-      { key: "home.hero.scroll_hint", label: '"Scroll" hint', type: "text", default: "Scroll to pack lunch" },
+      { key: "home.hero.scroll_hint", label: '"Scroll" hint', type: "text", default: "Scroll to pack dinner" },
       { key: "home.week.title", label: '"This week" heading', type: "text", default: "This week, at a glance" },
       {
         key: "home.week.subtitle",
@@ -607,14 +607,14 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         key: "home.allergy.title",
         label: "Allergy box heading",
         type: "text",
-        default: "Allergies are blocked, not just noted.",
+        default: "We take allergies seriously.",
       },
       {
         key: "home.allergy.body",
         label: "Allergy box text",
         type: "text",
         default:
-          "If a meal contains something on your child's allergy list, you can't add it by mistake. At checkout we ask one quick question: \u201cAre these still correct for each child?\u201d",
+          "Tell us your child's allergies once. If a meal lists one of them, we flag it so it isn't added by mistake, and at checkout we ask: \u201cAre these still correct for each child?\u201d Our kitchen handles common allergens, so we can't rule out cross-contact.",
       },
       { key: "home.schools.title", label: "Schools heading", type: "text", default: "Feeding a" },
       {
@@ -662,7 +662,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
           {
             title: "We cook. You relax.",
             body: "Fresh, home-cooked and labelled for each child. Delivered to your door or straight to school.",
-            bubble: "Lunch is here!",
+            bubble: "Dinner is here!",
           },
         ],
       },
@@ -690,7 +690,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         label: "Allergen note",
         type: "rich_text",
         default: rich(
-          "Every meal lists the allergens it contains. Our kitchen handles common allergens, so we can't promise any meal is allergen-free. When you order, meals that clash with your child's allergies are blocked.",
+          "Each meal lists the allergens in its ingredients, to the best of our knowledge. Our kitchen handles common allergens and uses shared equipment, so we can't promise any meal is free of an allergen or rule out cross-contact. Meals that list one of your child's allergens can't be added for them.",
         ),
       },
       { key: "menu.contains_label", label: '"Contains" label', type: "text", default: "Contains" },
@@ -699,7 +699,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         key: "menu.no_allergens_label",
         label: '"No top-9 allergens" label',
         type: "text",
-        default: "No top-9 allergens",
+        default: "No top-9 allergens listed",
       },
       { key: "menu.cutoff_label", label: '"Order by" label', type: "text", default: "Order by {date}" },
     ],
@@ -713,7 +713,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         label: "Allergy disclaimer at checkout",
         type: "rich_text",
         default: rich(
-          "Please check each child's allergies below. Meals that clash with a listed allergy can't be ordered. Our kitchen handles common allergens and shared equipment.",
+          "Please check each child's allergies below. Meals that list one of a child's allergens can't be ordered for them. Our kitchen handles common allergens and uses shared equipment, so we can't rule out cross-contact.",
         ),
       },
     ],
@@ -834,7 +834,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
         label: "Allergen note",
         type: "text",
         default:
-          "Allergen information is listed on every meal. We take allergies seriously, but our kitchen handles common allergens, so we never promise \u201callergen-free\u201d.",
+          "Allergen information is listed on every meal. We take allergies seriously, but our kitchen handles common allergens and uses shared equipment, so we can't promise any meal is free of an allergen or rule out cross-contact.",
       },
       t("footer.explore_heading", "Explore", "Heading above site links"),
       t("footer.company_heading", "Company", "Heading above About and other pages"),

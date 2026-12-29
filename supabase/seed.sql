@@ -91,6 +91,7 @@ insert into public.user_roles (user_id, role, organization_id)
 select 'a0000000-0000-4000-8000-000000000007', 'school_staff', o.id from public.organizations o where o.name = 'Maple Grove Elementary';
 
 -- ── Delivery zones (LA area) ─────────────────────────────────────────────────
+-- Low sample minimums for tests; staging gets $120 (four boxes) from plans-smart-cookie.sql.
 insert into public.delivery_zones (id, name, zip_codes, fee_cents, free_over_cents, min_order_cents, delivery_weekdays, delivery_window_label, sort_order) values
   ('d1000000-0000-4000-8000-000000000001', 'Pasadena & Altadena', '{91101,91103,91104,91105,91106,91107,91001}', 499, 6000, 2500, '{1,2,3,4,5}', '7:00–8:30am', 1),
   ('d1000000-0000-4000-8000-000000000002', 'Silver Lake, Echo Park & Los Feliz', '{90026,90027,90039,90029}', 699, 8000, 3000, '{1,3,5}', '7:30–9:00am', 2);
@@ -120,15 +121,10 @@ update public.menu_weeks
 -- The current week stays a draft (generated, not published), useful for testing the admin flow.
 
 -- ── Plans ────────────────────────────────────────────────────────────────────
-insert into public.plans (name, slug, description_rich, audience, billing_interval, meals_per_interval, allowance_unit,
-                          price_cents, price_per_extra_meal_cents, includes_snacks, snacks_per_interval, max_skips_per_month,
-                          rollover_unused, max_rollover, auto_fill_strategy, sort_order) values
-  ('3 Lunches / week / child', '3-lunches-week', '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Three chef-made lunches each week for each child."}]}]}',
-   'family', 'week', 3, 'per_child', 2550, 875, false, 0, 2, false, 0, 'favorites', 1),
-  ('5 Lunches / week / child', '5-lunches-week', '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"A lunch every school day, plus two snacks."}]}]}',
-   'family', 'week', 5, 'per_child', 3995, 825, true, 2, 2, true, 2, 'favorites', 2),
-  ('Monthly Family Bundle', 'monthly-family-bundle', '{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Twenty meals a month to share across your household."}]}]}',
-   'family', 'month', 20, 'per_household', 15900, 825, true, 8, 4, true, 5, 'chefs_choice', 3);
+-- Smart Cookie's meal-box plans come from supabase/plans-smart-cookie.sql,
+-- which runs before this file (supabase/config.toml → [db.seed]). Running
+-- before the zones exist, it leaves these demo zones' low minimums alone, so
+-- tests can check out a single meal; on staging it raises them to $120.
 
 -- ── Households, children, addresses ──────────────────────────────────────────
 do $$

@@ -29,6 +29,8 @@
     "load:cutoff": "node --env-file-if-exists=.env.local scripts/load/cutoff-rush.mts",
     "db:bootstrap": "psql \"$SUPABASE_DB_URL\" -v ON_ERROR_STOP=1 -1 -f supabase/bootstrap.sql",
     "db:menu": "psql \"$SUPABASE_DB_URL\" -v ON_ERROR_STOP=1 -1 -f supabase/menu-smart-cookie.sql",
+    "db:plans": "psql \"$SUPABASE_DB_URL\" -v ON_ERROR_STOP=1 -1 -f supabase/plans-smart-cookie.sql",
+    "db:wording": "psql \"$SUPABASE_DB_URL\" -v ON_ERROR_STOP=1 -1 -f supabase/wording-smart-cookie.sql",
     "stripe:forward": "NODE_USE_ENV_PROXY=1 node --env-file-if-exists=.env.local scripts/stripe-forward.mts"
   },
   "dependencies": {

@@ -144,7 +144,7 @@ test("plans show the auto-renewal terms and need consent before starting", async
   const f = await family();
   await admin.from("children").insert({ household_id: f.householdId, first_name: "Sunny" });
   await signInWithPassword(page, f.email, "/subscription");
-  const card = page.getByRole("listitem").filter({ hasText: "3 Lunches / week / child" });
+  const card = page.getByRole("listitem").filter({ hasText: "5 meal boxes a week" });
   await expect(card.getByText("Automatic renewal")).toBeVisible();
   await expect(card.getByText(/renews automatically every week .* until you cancel/)).toBeVisible();
   await expect(card.getByText(/Cancel any time online/)).toBeVisible();

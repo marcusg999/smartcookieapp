@@ -31,7 +31,17 @@ A short path to a staging site Hannah can click through. The full production run
 
    No terminal? Paste all of `supabase/menu-smart-cookie.sql` into Supabase → **SQL Editor** and click **Run** instead (paste the file itself, not the command above).
 
-   **Staging already has the old sample meals?** Run only `pnpm db:menu` (above), or paste the file into the SQL Editor. It retires the sample meals and puts the real menu on the current and upcoming weeks; past orders keep their details.
+   Then the meal-box plans and $120 minimum, and the dinner / allergy wording (same two ways each: the `pnpm` command, or paste `supabase/plans-smart-cookie.sql`, then `supabase/wording-smart-cookie.sql`, into the SQL Editor):
+
+   ```bash
+   SUPABASE_DB_URL='<staging direct connection string>' pnpm db:plans
+   ```
+
+   ```bash
+   SUPABASE_DB_URL='<staging direct connection string>' pnpm db:wording
+   ```
+
+   **Staging already has the old sample meals?** Run only `pnpm db:menu`, `pnpm db:plans` and `pnpm db:wording` (above), or paste each file into the SQL Editor. `db:menu` retires the sample meals and puts the real menu on the current and upcoming weeks; past orders keep their details.
    Then **delete the seed accounts right away**: their password and TOTP secret are published in this repo, so on a public URL anyone could sign in as the owner.
 
    ```bash

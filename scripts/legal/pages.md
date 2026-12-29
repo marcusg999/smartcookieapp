@@ -50,7 +50,7 @@ Plans renew automatically until you cancel. The price, how often you're billed, 
 ## 6. Allergies and dietary needs
 
 - You're responsible for keeping each child's allergies, dietary needs and notes accurate and up to date, and for confirming them at checkout.
-- We list the top 9 allergens (and any others we label) on every meal, show "may contain" warnings, and block meals that clash with the allergies you enter.
+- We list the top 9 allergens (and any others we label) on every meal, show "may contain" warnings where we know of them, and stop a meal that lists one of your child's entered allergens from being added for that child.
 - **Our kitchen handles common allergens, including peanuts, tree nuts, milk, eggs, wheat, soy, sesame, fish and shellfish. We can't guarantee any meal is free of an allergen and we never promise "allergen-free".** Please read our [Allergy Policy](/allergy-policy). If your child has a severe allergy, talk with their doctor before ordering.
 - Our meals are not medical food and are not a substitute for medical or dietary advice.
 
@@ -118,9 +118,9 @@ This Privacy Policy explains what {{legal_name}} ("Smart Cookie", "we") collects
 ## Notice at collection (summary)
 
 - We collect account, household, child, order, payment-reference, school and technical information, described below.
-- We use it to provide meals safely, run payments and plans, communicate with you, and keep the service secure.
+- We use it to provide meals, run payments and plans, communicate with you, and keep the service secure.
 - **We do not sell or share your personal information** for cross-context behavioral advertising, and we don't use advertising trackers.
-- We use children's allergy and dietary information only to prepare and label meals safely.
+- We use children's allergy and dietary information only to prepare and label meals.
 - Retention periods are described in "How long we keep it". Your rights are described in "Your California privacy rights".
 
 ## Who this service is for
@@ -131,7 +131,7 @@ Smart Cookie is for parents, guardians and schools. Children never have accounts
 
 - **Identifiers and account details:** your name, email address, optional phone number, sign-in method (such as Google, Apple, email link or passkey) and account settings.
 - **Household details:** delivery addresses and delivery notes.
-- **Children's details, kept to the minimum we need to feed them safely:** first name, last initial, optional grade or classroom, allergies, dietary preferences and notes. We never ask for a child's birthdate, photo or full surname.
+- **Children's details, kept to the minimum we need to prepare their meals:** first name, last initial, optional grade or classroom, allergies, dietary preferences and notes. We never ask for a child's birthdate, photo or full surname.
 - **Commercial information:** orders, which child each meal is for, delivery dates, amounts, credits, refunds, plans, and the automatic-renewal terms you agreed to.
 - **Payment references:** Stripe processes your payments. We never see or store your full card or bank details; we keep Stripe's customer and payment references and the last four digits and brand of a card.
 - **School information:** the organization's name, address, classrooms, headcounts, staff contacts and billing details.
@@ -156,7 +156,7 @@ Allergy and dietary information about a child can reveal health information, so 
 We share information only with:
 
 - **Service providers** that run parts of the service for us under contracts that limit their use of it: Supabase (database and sign-in), Stripe (payments), Resend (email), our hosting provider, Sentry (error reports, with personal details removed), Cloudflare (bot protection) and Upstash (rate limiting).
-- **Your child's school,** for children you link to a school classroom: their first name, last initial, classroom and allergy information, so meals reach the right child safely.
+- **Your child's school,** for children you link to a school classroom: their first name, last initial, classroom and allergy information, so meals reach the right child.
 - **Authorities,** when the law requires it, or to protect someone's safety.
 - **A buyer or successor,** if the business is sold or reorganized, under this policy.
 
@@ -274,14 +274,14 @@ We take allergies seriously. This policy explains what we do, and what we can't 
 
 ## What we do
 
-- Every meal lists the top 9 US allergens it contains (milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame) plus any others we label, and "may contain / shared equipment" warnings.
-- When you add a meal for a child whose profile lists a matching allergen, the app blocks it and explains why.
+- Each meal lists, to the best of our knowledge, the top 9 US allergens in its ingredients (milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, soy and sesame) plus any others we label, and "may contain / shared equipment" warnings where we know of them.
+- When you add a meal for a child whose profile lists an allergen the meal lists, the app stops it and explains why.
 - At checkout you confirm each child's allergies are still correct.
-- Allergy flags are printed in red on every kitchen list, label and packing list, and severe allergies are packed and labeled separately.
+- Allergy flags are printed in red on every kitchen list, label and packing list, and severe allergies are marked as severe.
 
 ## What we can't promise
 
-**Our kitchen handles all common allergens, and ingredients from suppliers may contain traces. We can't guarantee any meal is free of an allergen, and we never promise "allergen-free".** If your child has a severe or life-threatening allergy, talk with their doctor before ordering, and always check the label before serving.
+**Our kitchen handles all common allergens and uses shared equipment, and ingredients from suppliers may contain traces. Cross-contact can happen, and we can't guarantee any meal is free of an allergen. We never promise "allergen-free" or "allergy-safe".** If your child has a severe or life-threatening allergy, talk with their doctor before ordering, and always check the label before serving.
 
 ## Your part
 
@@ -291,7 +291,7 @@ Keep each child's allergies and notes up to date in your account, and tell us ri
 
 If you have a question about an ingredient, email {{contact_email}} before ordering. If you think a meal caused a reaction, get medical help first, then tell us so we can investigate.
 
-=== food-safety | Food Safety & Reheating | legal | 6 | Keeping Smart Cookie meals safe from delivery to lunch.
+=== food-safety | Food Safety & Reheating | legal | 6 | Keeping Smart Cookie meals fresh from delivery to the table.
 
 Our meals are cooked fresh and chilled. Here's how to keep them safe.
 
@@ -326,7 +326,7 @@ These terms apply to schools and organizations ("School") that order through the
 ## Accounts and staff
 
 - The School's administrator is responsible for who they invite to the portal and for keeping access up to date when staff leave.
-- School staff may see the first name, last initial, classroom and allergy information of children enrolled through the School, only to make sure meals reach the right child safely. Keep that information confidential and use it only for that purpose.
+- School staff may see the first name, last initial, classroom and allergy information of children enrolled through the School, only to get meals to the right child. Keep that information confidential and use it only for that purpose.
 
 ## Standing orders and changes
 

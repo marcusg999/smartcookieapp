@@ -11,7 +11,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
 
 ## Opening · 0:00–0:05
 
-- **Voiceover:** Lunch, handled. Set up once, then order the whole week in a couple of minutes.
+- **Voiceover:** Dinner, handled. Set up once, then order the whole week in a couple of minutes.
 - **Visual:** the Smart Cookie logo bounces in on icing pink with color blobs floating; title “Your Smart Cookie quick-start guide”.
 
 ## Scene 1 · 0:05–0:11 · Create your account
@@ -49,14 +49,14 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
 
 ## Scene 4 · 0:23–0:29 · Add allergies & diets
 
-- **Voiceover:** List every allergy for each child. Meals that contain them are blocked automatically.
+- **Voiceover:** List every allergy for each child. Meals that list one can't be added for that child.
 - **On-screen text:** “Add allergies & diets”
 - **Visual:** the phone screen `docs/guides/screens/f-children.jpg` slides in on a berry background; a finger taps the main button.
 - **Callouts (pop in one by one):**
   - Mark severe allergies as severe; they're flagged in red in the kitchen.
   - Add diets like vegetarian, and notes the kitchen should know.
   - Keep this up to date. You'll confirm it at every checkout.
-- **Sticker:** Safety first: Allergies you add here are checked on every meal, every week.
+- **Sticker:** Tell us once: We flag meals that list them, every week.
 
 ## Scene 5 · 0:29–0:35 · Pick meals for the week
 
@@ -69,14 +69,14 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Your cart bar at the bottom shows meals and the running total.
 - **Sticker:** Cutoff: Ordering closes before each week so Hannah can shop and cook fresh.
 
-## Scene 6 · 0:35–0:41 · Allergy safety, built in
+## Scene 6 · 0:35–0:41 · Allergy flags, built in
 
-- **Voiceover:** If a meal contains something on your child's allergy list, it can't be added, and we tell you why.
-- **On-screen text:** “Allergy safety, built in”
+- **Voiceover:** If a meal lists something on your child's allergy list, it can't be added for them, and we tell you why.
+- **On-screen text:** “Allergy flags, built in”
 - **Visual:** the phone screen `docs/guides/screens/f-blocked.jpg` slides in on a berry background; a finger taps the main button.
 - **Callouts (pop in one by one):**
   - “May contain” warnings are shown on every meal.
-  - Our kitchen handles common allergens, so we never promise “allergen-free”.
+  - Our kitchen handles common allergens and uses shared equipment, so we can't rule out cross-contact or promise “allergen-free”.
   - Questions about an ingredient? Ask us before ordering.
 - **Sticker:** In the kitchen: Your child's allergies are printed in red on their meal label.
 
@@ -138,7 +138,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
 ## Closing · 1:11–1:16
 
 - **Voiceover:** We're here to help. Questions about an order, an ingredient or your plan? Email us, or reply to any Smart Cookie email.
-- **Visual:** logo on dark green; website address; small print: “Smart Cookie's kitchen handles common allergens. We list allergens on every meal but can't guarantee any meal is free of an allergen. Always check labels, and talk with your child's doctor about severe allergies.”
+- **Visual:** logo on dark green; website address; small print: “Smart Cookie's kitchen handles common allergens and uses shared equipment. We list allergens on every meal but can't guarantee any meal is free of an allergen or rule out cross-contact. Always check labels, and talk with your child's doctor about severe allergies.”
 
 ## Higgsfield prompt starter
 
