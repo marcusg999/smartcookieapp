@@ -20,18 +20,26 @@ A short path to a staging site Hannah can click through. The full production run
    SUPABASE_DB_URL='<staging direct connection string>' pnpm db:bootstrap
    ```
 3. **Demo data (staging only, optional but recommended for the walkthrough)**: Smart Cookie's real menu first, then weeks, plans, zones, a school, sample families and an order for the kitchen views.
+
    ```bash
    SUPABASE_DB_URL='<staging direct connection string>' pnpm db:menu
    ```
+
    ```bash
    psql '<staging direct connection string>' -v ON_ERROR_STOP=1 -f supabase/seed.sql
    ```
-   **Staging already has the old sample meals?** Run only `pnpm db:menu` (above). It retires the sample meals and puts the real menu on the current and upcoming weeks; past orders keep their details.
+
+   No terminal? Paste all of `supabase/menu-smart-cookie.sql` into Supabase → **SQL Editor** and click **Run** instead (paste the file itself, not the command above).
+
+   **Staging already has the old sample meals?** Run only `pnpm db:menu` (above), or paste the file into the SQL Editor. It retires the sample meals and puts the real menu on the current and upcoming weeks; past orders keep their details.
    Then **delete the seed accounts right away**: their password and TOTP secret are published in this repo, so on a public URL anyone could sign in as the owner.
+
    ```bash
    psql '<staging direct connection string>' -c "delete from auth.users where email like '%@smartcookie.test';"
    ```
+
    The demo menu, families' households and orders stay (households become "closed", which is fine for a demo).
+
 4. Authentication → URL configuration: **Site URL** = your Netlify URL (e.g. `https://smartcookie-staging.netlify.app`); **Redirect URLs**: `https://smartcookie-staging.netlify.app/**`.
 5. Authentication → Hooks: enable **Custom Access Token** → `public.custom_access_token_hook`. **Required**: without it staff tokens carry no role, and every `/admin` page (including the authenticator setup) shows a blank page / "not found".
 6. Authentication → Settings: email confirmations on, minimum password 12 (letters + digits), leaked-password protection on, MFA (TOTP) on.
