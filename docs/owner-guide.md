@@ -10,9 +10,9 @@ For Hannah. Everything here happens in **Admin** (`/admin`). You'll be asked for
 | Before cutoff                  | Families get a reminder the number of hours before cutoff you chose (Settings → Email). Nothing to do.                                                                        | —                          |
 | At cutoff (e.g. Thursday 6 pm) | Ordering closes on its own. Plan meals that families didn't pick are chosen for them. You get the **cutoff digest** email: orders, meals, unpaid, anything needing attention. | Your inbox                 |
 | Cutoff evening                 | Open **This Week**: check **Needs attention** (allergy changes after ordering, unpaid orders), then print.                                                                    | This Week                  |
-| Prep day                       | **Cook list** (totals per meal, allergy-safe batches separate), **Allergy board** (tick each check), **Dietary roll-up**.                                                     | Kitchen                    |
-| Packing                        | **Labels** (Avery 5163/5164; allergies in red, use-by date), **Packing lists** per family and per classroom.                                                                  | Kitchen → Labels / Packing |
-| Delivery day                   | **Manifest** on your phone: tap each stop as delivered; families get a "delivered" email.                                                                                     | Kitchen → Manifest         |
+| Prep day                       | **Cook list** (totals per meal, allergy-safe batches separate, and the **Ingredients** shopping list), **Allergy board** (tick each check), **Dietary roll-up**.              | Kitchen                    |
+| Packing                        | **Labels** (Avery 5163/5164; allergies in red, use-by date; one per bag for big school classes if you choose), **Packing lists** per family and per classroom.                | Kitchen → Labels / Packing |
+| Delivery day                   | **Manifest**: pick a driver and the order of stops, send each driver **Open in Google Maps**, tap each stop as delivered; families and school admins get a "delivered" email. | Kitchen → Manifest         |
 | After delivery                 | **Who has paid**. Send a payment reminder if needed. Mark the week fulfilled.                                                                                                 | Kitchen → Payments         |
 | Daily                          | Glance at the **payments** and **payment check** emails (they only come when something needs you).                                                                            | Your inbox                 |
 | Monthly (school invoice day)   | School invoices go out automatically. Record cheques under the school's billing. Overdue reminders are automatic.                                                             | Schools                    |
@@ -23,8 +23,11 @@ You never need a developer to change words, photos or prices.
 
 - **Words on the site**: Content (each page section), Content → Pages (About, policies), FAQs, Testimonials (real ones only). Edit, **preview**, then **publish**.
 - **Emails**: Content → Emails. Edit the subject, text and button; **Preview** shows light and dark mode; **Send a test to me**. Some emails can't be turned off by families (orders, receipts, security); the optional ones (new menu, reminders) have an unsubscribe link.
-- **Photos**: Content → Media (JPEG/PNG/WebP, under 8 MB). Then pick them on a meal or page.
-- **Menu**: Menu → Items (name, photo, allergens, may-contain, price), Templates (your Week A/B rotation), Weeks (publish, capacities).
+  - **Recently sent** shows whether each email was delivered, bounced or marked as spam. Addresses that bounce or complain stop getting email; you can turn one back on under "Addresses we've stopped emailing".
+  - **Earlier versions** keeps the last 30 saves of each email. **Restore** puts one back.
+- **Photos**: photos straight from your phone or camera are fine. Big ones are shrunk, turned the right way up, and their location data is removed. iPhone HEIC photos upload from Safari; in other browsers, export them as JPEG first. Content → Media holds photos for pages.
+- **Menu**: Menu → Items (name, photos, allergens, may-contain, price, and **ingredients per portion** for the cook list's shopping list), Templates (your Week A/B rotation), Weeks (publish, capacities).
+  - A meal's first real photo replaces the cartoon placeholder. Use **Make main** to choose a different one, and describe each photo (alt text).
 - **Plans and prices**: Plans. Changing a price asks for your code. Existing subscribers keep their price until you choose otherwise.
 - **Delivery areas**: Zones (zip codes, fee, free-over, minimum, delivery days and window).
 - **Business settings**: Settings (details, logo/colours, cutoff rule, tax, refunds limit for staff, email timing, mailing address, data retention, pilot mode, ordering on/off with a message).
@@ -41,6 +44,8 @@ You never need a developer to change words, photos or prices.
 - **Customers**: search a family to see their kids (with allergies), orders, plan, notes and credits. Give a credit, issue a refund (asks for your code), let them order late for one week, or add them to the pilot.
 - **Schools**: approve new schools (set their terms), see standing orders, generate an invoice, record an offline payment.
 - **Staff** (owner only): invite someone as **kitchen** (cook list, labels, packing; no prices or contact details), **ops** (orders, customers, schools, delivery, refunds up to your limit) or **owner**. Everyone on staff must set up the authenticator app. You can't remove the last owner.
+  - Invite email not arriving? Use **Create invite link** (or **Copy invite link** next to someone who hasn't signed in yet) and text it to them. It works once and expires after 10 minutes, so send a fresh one if they miss it.
+- **Drivers**: add them at the bottom of the delivery manifest (name, optional phone). They don't need an account.
 
 ## The pilot
 

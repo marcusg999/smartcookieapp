@@ -86,16 +86,22 @@ async function shot(page, name, path) {
     await shot(p, n, path);
   await p.goto(`${BASE}/order`);
   await p.waitForLoadState("networkidle");
-  await p.getByText("Unavailable for Maya").first().scrollIntoViewIfNeeded();
+  // Leo is allergic to milk, so meals with milk are blocked for him.
+  await p.getByRole("tab", { name: /Leo/ }).click();
+  await p.getByText("Unavailable for Leo").first().scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, 150));
   await shot(p, "f-blocked");
   await p.evaluate(() => window.scrollTo(0, 0));
+  await p.getByRole("tab", { name: /Maya/ }).click();
   const add = p.getByRole("button", { name: "Add for Maya" });
   await add.first().scrollIntoViewIfNeeded();
   await p.evaluate(() => window.scrollBy(0, 200));
   await shot(p, "f-meal");
-  await add.first().click();
-  await p.waitForTimeout(800);
+  // Three different meals, so the order is over the zone's delivery minimum.
+  for (let i = 0; i < 3; i++) {
+    await add.nth(i).click();
+    await p.waitForTimeout(800);
+  }
   await shot(p, "f-cartbar");
   await p.goto(`${BASE}/checkout`);
   await p.waitForLoadState("networkidle");
@@ -108,6 +114,19 @@ async function shot(page, name, path) {
     await p.waitForTimeout(1200);
     await shot(p, `f-step${i}`);
   }
+
+  // The "install the app" card, as an iPhone shows it (Share → Add to Home Screen).
+  const iphone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  });
+  const ip = await iphone.newPage();
+  await signIn(ip, "parent@smartcookie.test");
+  await shot(ip, "f-install", "/orders");
 
   // Owner: laptop size, after the authenticator step.
   const laptop = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 });
@@ -143,8 +162,20 @@ async function shot(page, name, path) {
     ["a-settings", "/admin/settings"],
     ["a-pilot", "/admin/pilot"],
     ["a-audit", "/admin/audit"],
+    ["a-manifest", "/admin/kitchen/manifest"],
   ])
     await shot(a, n, path);
+  // One meal's editor, scrolled to its photos and ingredients.
+  await a.goto(`${BASE}/admin/menu`);
+  await a.waitForLoadState("networkidle");
+  await a
+    .getByRole("link", { name: /mac (&|and) cheese/i })
+    .first()
+    .click();
+  await a.waitForLoadState("networkidle");
+  await a.getByRole("heading", { name: "Photos" }).scrollIntoViewIfNeeded();
+  await a.evaluate(() => window.scrollBy(0, 300));
+  await shot(a, "a-item");
   await browser.close();
 })().catch((e) => {
   console.error(e);

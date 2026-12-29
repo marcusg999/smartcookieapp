@@ -19,10 +19,14 @@ A short path to a staging site Hannah can click through. The full production run
    ```bash
    SUPABASE_DB_URL='<staging direct connection string>' pnpm db:bootstrap
    ```
-3. **Demo data (staging only, optional but recommended for the walkthrough)**: menu, weeks, plans, zones, a school, sample families and an order for the kitchen views.
+3. **Demo data (staging only, optional but recommended for the walkthrough)**: Smart Cookie's real menu first, then weeks, plans, zones, a school, sample families and an order for the kitchen views.
+   ```bash
+   SUPABASE_DB_URL='<staging direct connection string>' pnpm db:menu
+   ```
    ```bash
    psql '<staging direct connection string>' -v ON_ERROR_STOP=1 -f supabase/seed.sql
    ```
+   **Staging already has the old sample meals?** Run only `pnpm db:menu` (above). It retires the sample meals and puts the real menu on the current and upcoming weeks; past orders keep their details.
    Then **delete the seed accounts right away**: their password and TOTP secret are published in this repo, so on a public URL anyone could sign in as the owner.
    ```bash
    psql '<staging direct connection string>' -c "delete from auth.users where email like '%@smartcookie.test';"

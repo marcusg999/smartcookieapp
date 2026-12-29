@@ -3,7 +3,7 @@
 Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regenerate with `pnpm guides:build`.
 
 - **Audience:** parents and guardians (new sign-ups)
-- **Length:** about 75 seconds, 10 scenes, vertical 9:16 for social and a 16:9 cut for the website.
+- **Length:** about 75 seconds, 11 scenes, vertical 9:16 for social and a 16:9 cut for the website.
 - **Look:** flat, playful cartoon style matching the app: thick dark-green outlines, offset “sticker” shadows, round color blobs. Palette: cream #fff9f5, logo green #1f3b2d (outlines and text), icing pink #f4b4b6, sunny #ffd66b, mint #8fd8b5, sky #8cc8f0, berry #f07b9a, lavender #b9a2ee, tangerine #ffaa66. Headlines in a bold Bodoni-style serif; body in a clean sans.
 - **Assets:** app screenshots in `docs/guides/screens/`, the logo in `public/brand/logo-512.webp`. Use only real app screens; don't invent features.
 - **Voice:** warm, friendly, unhurried. Background music: light ukulele or marimba, low under the voice.
@@ -14,7 +14,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
 - **Voiceover:** Lunch, handled. Set up once, then order the whole week in a couple of minutes.
 - **Visual:** the Smart Cookie logo bounces in on icing pink with color blobs floating; title “Your Smart Cookie quick-start guide”.
 
-## Scene 1 · 0:05–0:12 · Create your account
+## Scene 1 · 0:05–0:11 · Create your account
 
 - **Voiceover:** Tap Get started. Sign up with Google, Apple or your email and a password.
 - **On-screen text:** “Create your account”
@@ -23,9 +23,20 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Choose “I'm a parent” (or “I'm ordering for a school”).
   - Using email? Click the link we send to confirm it. It works for 10 minutes.
   - Use a password of at least 12 characters. A short sentence works well.
-- **Sticker:** Tip: Add Smart Cookie to your phone's home screen and it opens like an app.
+- **Sticker:** Tip: Smart Cookie works on any phone or computer. No app store download needed.
 
-## Scene 2 · 0:12–0:19 · Set up your family
+## Scene 2 · 0:11–0:17 · Put it on your home screen
+
+- **Voiceover:** Add Smart Cookie to your phone's home screen and order in a tap. Look for the card at the top of your pages.
+- **On-screen text:** “Put it on your home screen”
+- **Visual:** the phone screen `docs/guides/screens/f-install.jpg` slides in on a lavender background; a finger taps the main button.
+- **Callouts (pop in one by one):**
+  - Android or a computer: tap Install on the card, then confirm.
+  - iPhone or iPad: in Safari, tap the Share button, then “Add to Home Screen”.
+  - No signal? Pages you opened recently still show, so you can check this week's order.
+- **Sticker:** No app store: It's the same Smart Cookie, opening like an app, with its own icon.
+
+## Scene 3 · 0:17–0:23 · Set up your family
 
 - **Voiceover:** Four quick steps you only do once: your household, your kids, delivery and your first plan choice.
 - **On-screen text:** “Set up your family”
@@ -36,7 +47,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - You can change everything later from Account.
 - **Sticker:** Good to know: Kids never get accounts. Only grown-ups sign in.
 
-## Scene 3 · 0:19–0:26 · Add allergies & diets
+## Scene 4 · 0:23–0:29 · Add allergies & diets
 
 - **Voiceover:** List every allergy for each child. Meals that contain them are blocked automatically.
 - **On-screen text:** “Add allergies & diets”
@@ -47,7 +58,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Keep this up to date. You'll confirm it at every checkout.
 - **Sticker:** Safety first: Allergies you add here are checked on every meal, every week.
 
-## Scene 4 · 0:26–0:33 · Pick meals for the week
+## Scene 5 · 0:29–0:35 · Pick meals for the week
 
 - **Voiceover:** Choose a child, tap a day, then tap “Add” on the meals they'll love.
 - **On-screen text:** “Pick meals for the week”
@@ -58,7 +69,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Your cart bar at the bottom shows meals and the running total.
 - **Sticker:** Cutoff: Ordering closes before each week so Hannah can shop and cook fresh.
 
-## Scene 5 · 0:33–0:40 · Allergy safety, built in
+## Scene 6 · 0:35–0:41 · Allergy safety, built in
 
 - **Voiceover:** If a meal contains something on your child's allergy list, it can't be added, and we tell you why.
 - **On-screen text:** “Allergy safety, built in”
@@ -69,7 +80,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Questions about an ingredient? Ask us before ordering.
 - **Sticker:** In the kitchen: Your child's allergies are printed in red on their meal label.
 
-## Scene 6 · 0:40–0:47 · Review & delivery
+## Scene 7 · 0:41–0:47 · Review & delivery
 
 - **Voiceover:** Check each child's meals, add a discount code if you have one, then choose delivery or school drop-off.
 - **On-screen text:** “Review & delivery”
@@ -80,7 +91,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Totals are always calculated securely when you place the order.
 - **Sticker:** School drop-off: Linked to a school? Meals arrive at the classroom.
 
-## Scene 7 · 0:47–0:54 · Confirm allergies, then pay
+## Scene 8 · 0:47–0:53 · Confirm allergies, then pay
 
 - **Voiceover:** One last check: are these still correct for each child? Tap “Still correct”, then pay securely.
 - **On-screen text:** “Confirm allergies, then pay”
@@ -91,7 +102,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - You'll get an email confirmation with every meal listed.
 - **Sticker:** Next time: It's one tap: confirm, and you're done.
 
-## Scene 8 · 0:54–1:01 · Save with a plan (optional)
+## Scene 9 · 0:53–0:59 · Save with a plan (optional)
 
 - **Voiceover:** Order à la carte each week, or choose a plan and your meals are included every week.
 - **On-screen text:** “Save with a plan (optional)”
@@ -102,7 +113,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Forgot to order? Your plan can fill the week with favorites or chef's choice.
 - **Sticker:** Cancel any time: Online, in a few taps. No phone call needed.
 
-## Scene 9 · 1:01–1:08 · Next week takes seconds
+## Scene 10 · 0:59–1:05 · Next week takes seconds
 
 - **Voiceover:** Tap “Repeat last week”, or fill the week with your kids' favorites.
 - **On-screen text:** “Next week takes seconds”
@@ -113,7 +124,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Sign in faster with a passkey (Face ID, Touch ID or your PIN).
 - **Sticker:** Reminders: Turn menu and cutoff emails on or off in Email preferences.
 
-## Scene 10 · 1:08–1:15 · Change, track & get help
+## Scene 11 · 1:05–1:11 · Change, track & get help
 
 - **Voiceover:** See every order, change or cancel it before the cutoff, and manage your account and privacy.
 - **On-screen text:** “Change, track & get help”
@@ -124,7 +135,7 @@ Built from `scripts/guides/content.mjs` (the same words as the PDF guide). Regen
   - Download your data or delete your account any time from Account → Privacy.
 - **Sticker:** Changed your mind?: Edit an order right up until the cutoff.
 
-## Closing · 1:15–1:20
+## Closing · 1:11–1:16
 
 - **Voiceover:** We're here to help. Questions about an order, an ingredient or your plan? Email us, or reply to any Smart Cookie email.
 - **Visual:** logo on dark green; website address; small print: “Smart Cookie's kitchen handles common allergens. We list allergens on every meal but can't guarantee any meal is free of an allergen. Always check labels, and talk with your child's doctor about severe allergies.”

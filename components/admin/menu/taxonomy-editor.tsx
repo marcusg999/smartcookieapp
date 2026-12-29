@@ -51,7 +51,7 @@ export function TaxonomyEditor({
         {rows.map((row, i) => (
           <li
             key={row.id ?? `new-${i}`}
-            className={`flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-paper p-3 ${row.archived || row.is_active === false ? "opacity-60" : ""}`}
+            className={`flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink p-3 ${row.archived || row.is_active === false ? "border-dashed bg-muted" : "bg-paper"}`}
           >
             <div className="flex">
               <Button

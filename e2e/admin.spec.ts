@@ -132,7 +132,11 @@ test("kitchen staff can't see or open Plans and Settings", async ({ page }) => {
 
 test("image upload rejects a renamed .exe", async ({ page }) => {
   test.slow();
-  const { data: item } = await admin.from("menu_items").select("id").eq("slug", "baked-mac-and-cheese").single();
+  const { data: item } = await admin
+    .from("menu_items")
+    .select("id")
+    .eq("slug", "butternut-squash-carrot-mac-and-cheese")
+    .single();
   const countImages = async () =>
     (await admin.from("menu_item_images").select("id", { count: "exact", head: true }).eq("menu_item_id", item!.id))
       .count;
@@ -218,7 +222,11 @@ test("a real-size phone photo uploads as a meal photo, the right way up", async 
 
 test("an iPhone HEIC photo this browser can't open gets a clear message", async ({ page }) => {
   test.slow();
-  const { data: item } = await admin.from("menu_items").select("id").eq("slug", "baked-mac-and-cheese").single();
+  const { data: item } = await admin
+    .from("menu_items")
+    .select("id")
+    .eq("slug", "butternut-squash-carrot-mac-and-cheese")
+    .single();
   await signInStaff(page, ["owner"]);
   await page.goto(`/admin/menu/${item!.id}`);
   await page.getByLabel("Describe the photo (alt text)").fill("Mac and cheese");

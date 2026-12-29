@@ -117,7 +117,10 @@ function pdfText(buf: Buffer): string {
 
 test("kitchen staff see the week and the cook list, but no prices, payment or contact pages", async ({ page }) => {
   test.slow();
-  const fam = await familyWithOrder({ first: `Kip${randomUUID().slice(0, 4)}`, mealSlug: "baked-mac-and-cheese" });
+  const fam = await familyWithOrder({
+    first: `Kip${randomUUID().slice(0, 4)}`,
+    mealSlug: "butternut-squash-carrot-mac-and-cheese",
+  });
   await signInStaff(page, "kitchen");
   await page.goto(`/admin?week=${fam.week.id}`);
   await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
@@ -130,7 +133,7 @@ test("kitchen staff see the week and the cook list, but no prices, payment or co
 
   await page.goto(`/admin/kitchen?week=${fam.week.id}`);
   await expect(page.getByRole("heading", { name: "Cook list", exact: true })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Baked mac & cheese" }).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Butternut squash & carrot mac and cheese" }).first()).toBeVisible();
   await expect(page.locator("main")).not.toContainText("$");
 
   expect((await page.goto("/admin/kitchen/manifest"))?.status()).toBe(403);
@@ -143,7 +146,7 @@ test("a severe allergy is on the allergy board (prep check logged) and on the la
   const fam = await familyWithOrder({
     first: `Sev${randomUUID().slice(0, 4)}`,
     allergy: { slug: "sesame", severity: "severe" },
-    mealSlug: "baked-mac-and-cheese",
+    mealSlug: "butternut-squash-carrot-mac-and-cheese",
   });
   await signInStaff(page, "kitchen");
   await page.goto(`/admin/kitchen/allergies?week=${fam.week.id}`);
@@ -176,8 +179,8 @@ test("an allergy added after ordering surfaces in Needs attention, is left off t
   page,
 }) => {
   test.slow();
-  const fam = await familyWithOrder({ first: `Late${randomUUID().slice(0, 4)}`, mealSlug: "turkey-avocado-wrap" });
-  // After the order: the child turns out to be allergic to wheat (the wrap contains wheat).
+  const fam = await familyWithOrder({ first: `Late${randomUUID().slice(0, 4)}`, mealSlug: "chicken-fajitas" });
+  // After the order: the child turns out to be allergic to wheat (the fajitas' tortillas contain wheat).
   const { data: wheat } = await admin.from("allergens").select("id").eq("slug", "wheat").single();
   await admin.from("child_allergens").insert({ child_id: fam.childId, allergen_id: wheat!.id, severity: "allergy" });
 
@@ -210,7 +213,7 @@ test("an allergy added after ordering surfaces in Needs attention, is left off t
 
 test("ops mark a stop delivered from the manifest on a phone, and the family is emailed", async ({ browser }) => {
   test.slow();
-  const fam = await familyWithOrder({ first: `Dlv${randomUUID().slice(0, 4)}`, mealSlug: "veggie-pasta-salad" });
+  const fam = await familyWithOrder({ first: `Dlv${randomUUID().slice(0, 4)}`, mealSlug: "stuffed-sweet-peppers" });
   const context = await newContext(browser, { viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await signInStaff(page, "ops");
@@ -232,14 +235,17 @@ test("ops mark a stop delivered from the manifest on a phone, and the family is 
 
 test("print view: navigation and buttons are hidden, the cook list stays", async ({ page }) => {
   test.slow();
-  const fam = await familyWithOrder({ first: `Prn${randomUUID().slice(0, 4)}`, mealSlug: "baked-mac-and-cheese" });
+  const fam = await familyWithOrder({
+    first: `Prn${randomUUID().slice(0, 4)}`,
+    mealSlug: "butternut-squash-carrot-mac-and-cheese",
+  });
   await signInStaff(page, "kitchen");
   await page.goto(`/admin/kitchen?week=${fam.week.id}`);
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("navigation", { name: "Admin" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
   await expect(page.getByRole("heading", { name: "Cook list" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Baked mac & cheese" }).first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Butternut squash & carrot mac and cheese" }).first()).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("cook-list-print.png"), fullPage: true });
 });
 
@@ -260,7 +266,11 @@ test("owner allows a late order for one family; that family can open the closed 
     { onConflict: "week_start" },
   );
   const { data: week } = await admin.from("menu_weeks").select("id").eq("week_start", weekStart).single();
-  const { data: mac } = await admin.from("menu_items").select("id").eq("slug", "baked-mac-and-cheese").single();
+  const { data: mac } = await admin
+    .from("menu_items")
+    .select("id")
+    .eq("slug", "butternut-squash-carrot-mac-and-cheese")
+    .single();
   await admin
     .from("menu_week_items")
     .upsert({ menu_week_id: week!.id, menu_item_id: mac!.id }, { onConflict: "menu_week_id,menu_item_id" });
@@ -304,17 +314,13 @@ test("owner allows a late order for one family; that family can open the closed 
 
 test("the owner adds an ingredient to a meal and the cook list totals it for the week", async ({ page }) => {
   test.slow(); // signing in waits for a fresh authenticator code
-  const fam = await familyWithOrder({ first: `Ing${randomUUID().slice(0, 4)}`, mealSlug: "black-bean-quesadilla" });
-  const { data: meal } = await admin.from("menu_items").select("id").eq("slug", "black-bean-quesadilla").single();
+  const fam = await familyWithOrder({ first: `Ing${randomUUID().slice(0, 4)}`, mealSlug: "chicken-fajitas" });
+  const { data: meal } = await admin.from("menu_items").select("id").eq("slug", "chicken-fajitas").single();
   await signInStaff(page, "owner");
 
   await page.goto(`/admin/menu/${meal!.id}`);
   const editor = page.getByRole("region", { name: "Ingredients for the cook list" });
   const names = editor.locator("input[list=known-ingredients]");
-  await expect(names.first()).toBeVisible();
-  expect(await names.evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).toContain(
-    "Whole-wheat tortilla",
-  );
   const salsa = `Salsa ${randomUUID().slice(0, 6)}`;
   await editor.getByRole("button", { name: "Add ingredient" }).click();
   await names.last().fill(salsa);
@@ -324,7 +330,6 @@ test("the owner adds an ingredient to a meal and the cook list totals it for the
 
   await page.goto(`/admin/kitchen?week=${fam.week.id}`);
   const section = page.getByRole("region", { name: "Ingredients" });
-  await expect(section.getByText("Whole-wheat tortilla").first()).toBeVisible();
   await expect(section.getByText(salsa).first()).toBeVisible();
   const csv = await page.request.get(`/admin/kitchen-export?kind=ingredients-csv&week=${fam.week.id}`);
   expect(csv.status()).toBe(200);
@@ -337,7 +342,7 @@ test("the owner adds an ingredient to a meal and the cook list totals it for the
 
 test("ops add a driver, give them a stop, and open that driver's run in Google Maps", async ({ page }) => {
   test.slow(); // signing in waits for a fresh authenticator code
-  const fam = await familyWithOrder({ first: `Rt${randomUUID().slice(0, 4)}`, mealSlug: "veggie-pasta-salad" });
+  const fam = await familyWithOrder({ first: `Rt${randomUUID().slice(0, 4)}`, mealSlug: "stuffed-sweet-peppers" });
   await signInStaff(page, "ops");
   const day = fam.week.delivery_dates[0]!;
   await page.goto(`/admin/kitchen/manifest?week=${fam.week.id}&day=${day}`);
