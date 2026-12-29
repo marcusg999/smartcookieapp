@@ -330,10 +330,18 @@ export async function uploadMenuImage(formData: FormData): Promise<ActionResult<
         .from("menu-images")
         .upload(processed.path, processed.data, { contentType: "image/webp", upsert: false });
       if (up.error) return fail("unknown", "The upload didn't go through. Please try again.");
-      const { count } = await supabase
-        .from("menu_item_images")
-        .select("id", { count: "exact", head: true })
-        .eq("menu_item_id", data.menu_item_id);
+      const existing =
+        check(await supabase.from("menu_item_images").select("storage_path").eq("menu_item_id", data.menu_item_id)) ??
+        [];
+      // The meal's first real photo becomes its main photo, in front of the
+      // built-in cartoon placeholder (placeholder:<art-key>) it had until now.
+      const firstRealPhoto = !existing.some((e) => !e.storage_path.startsWith("placeholder:"));
+      if (firstRealPhoto && existing.length) {
+        // Clear the old main photo first (one-primary unique index).
+        check(
+          await supabase.from("menu_item_images").update({ is_primary: false }).eq("menu_item_id", data.menu_item_id),
+        );
+      }
       const row = check(
         await supabase
           .from("menu_item_images")
@@ -341,8 +349,8 @@ export async function uploadMenuImage(formData: FormData): Promise<ActionResult<
             menu_item_id: data.menu_item_id,
             storage_path: processed.path,
             alt_text: data.alt_text,
-            sort_order: count ?? 0,
-            is_primary: !count,
+            sort_order: firstRealPhoto ? -1 : existing.length,
+            is_primary: firstRealPhoto,
           })
           .select("id")
           .single(),

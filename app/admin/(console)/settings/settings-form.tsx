@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { brandContrastProblems } from "@/lib/contrast";
 
 import { saveSettings, uploadLogo, type SettingsInput } from "./actions";
-import { shrinkForUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
+import { prepareUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-4 rounded-2xl border-2 border-ink bg-paper p-5" aria-label={title}>
@@ -117,9 +117,11 @@ export function SettingsForm({ settings }: { settings: SettingsInput }) {
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
-              const fd = new FormData();
-              fd.set("file", await shrinkForUpload(f));
               e.target.value = ""; // choosing the same file again still uploads
+              const prepared = await prepareUpload(f, (m) => toast.error(m));
+              if (!prepared) return;
+              const fd = new FormData();
+              fd.set("file", prepared);
               const r = await uploadLogo(fd).catch(() => null);
               if (!r) return void toast.error(UPLOAD_FAILED_MESSAGE);
               if (!r.ok) return void toast.error(r.message);

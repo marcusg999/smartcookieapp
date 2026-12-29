@@ -70,6 +70,15 @@ Staff invites are emailed by Supabase Auth. Until Supabase is connected to real 
 
 Safeguards: owner only, at AAL2, with a fresh authenticator code (same as Invite); never for an email that already has an account (no sign-in links into someone's existing account); the link is shown once and never stored or logged (the audit log records `staff.invite_link_created`, not the link); it is single-use and expires with Supabase's email-link lifetime (`otp_expiry`, 10 minutes in `supabase/config.toml`). Opening it signs the person in and sends them straight to authenticator setup.
 
+## 4j. Real meal photos from a phone
+
+Checked end to end with a real-size 12-megapixel phone photo, and fixed what would have tripped Hannah up:
+
+- **Her photo becomes the main photo.** The sample meals start with a cartoon placeholder as their main image; a meal's first real photo now replaces it as the main photo automatically (before, it was added second and families kept seeing the cartoon). She can still choose another with **Make main**.
+- **Big photos from Safari.** The browser shrinks photos over 3.5 MB before upload. Safari can't produce WebP, so it now falls back to JPEG (before, big photos could fail to upload from an iPhone or a Mac's Safari).
+- **iPhone HEIC photos** (AirDropped or exported to a Mac): converted in the browser when it can open them (Safari); otherwise a clear message explains how (use Safari, or Preview → File → Export → JPEG). Photos picked on the iPhone itself are converted to JPEG by iOS.
+- Rotation and location data were already handled on the server (photos are turned upright and EXIF is stripped).
+
 ## How to test
 
 - `pnpm db:test`: `group4.test.sql` (school delivered email, email versions, drivers/routes permissions).
@@ -79,6 +88,7 @@ Safeguards: owner only, at AAL2, with a fresh authenticator code (same as Invite
   - `e2e/family.spec.ts`: slow-phone typing;
   - `e2e/offline.spec.ts`: offline viewing, offline page, cache wiped on sign-out;
   - `e2e/admin.spec.ts`: invite link created, opened once (then refused), and the Copy invite link button goes once they've signed in;
+  - `e2e/admin.spec.ts`: a 12 MP phone photo with rotation data uploads, is stored upright as WebP with no EXIF, and becomes the main photo over the placeholder; an HEIC the browser can't open gets the how-to message;
   - `e2e/install.spec.ts`: iPhone steps and "Not now", the one-tap Install button, no card once installed.
 
 ## Known gaps

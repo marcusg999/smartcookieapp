@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionResult } from "@/lib/auth/action-result";
 import type { RichNode } from "@/lib/validation/rich-text";
-import { shrinkForUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
+import { prepareUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
 
 import {
   archiveMenuItem,
@@ -478,10 +478,12 @@ function ImageManager({ itemId, images: initial }: { itemId: string; images: Edi
     }
     setBusy(true);
     for (const file of Array.from(files)) {
+      const prepared = await prepareUpload(file, (m) => toast.error(m));
+      if (!prepared) continue;
       const fd = new FormData();
       fd.set("menu_item_id", itemId);
       fd.set("alt_text", alt.trim());
-      fd.set("file", await shrinkForUpload(file));
+      fd.set("file", prepared);
       const r = await uploadMenuImage(fd).catch(() => null);
       if (r) notify(r);
       else toast.error(UPLOAD_FAILED_MESSAGE);
@@ -536,7 +538,8 @@ function ImageManager({ itemId, images: initial }: { itemId: string; images: Edi
           <ImagePlus aria-hidden="true" /> {busy ? "Uploading…" : "Choose photos or drop them here"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          JPEG, PNG, WebP or AVIF up to 8 MB. Location data is removed automatically.
+          Photos straight from your phone or camera are fine: big photos are shrunk and turned the right way up, and
+          location data is removed. JPEG, PNG, WebP or AVIF; iPhone HEIC photos work in Safari (or drag them in).
         </p>
       </div>
 
