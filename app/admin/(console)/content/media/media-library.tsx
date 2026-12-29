@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { deleteMedia, updateMediaAlt, uploadMedia } from "./actions";
-import { shrinkForUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
+import { prepareUpload, UPLOAD_FAILED_MESSAGE } from "@/lib/images/shrink";
 
 type M = {
   id: string;
@@ -34,8 +34,10 @@ export function MediaLibrary({ items }: { items: M[] }) {
     if (!alt.trim()) return void toast.error("First describe the image in the alt text box.");
     setBusy(true);
     for (const f of Array.from(files)) {
+      const prepared = await prepareUpload(f, (m) => toast.error(m));
+      if (!prepared) continue;
       const fd = new FormData();
-      fd.set("file", await shrinkForUpload(f));
+      fd.set("file", prepared);
       fd.set("alt_text", alt.trim());
       const r = await uploadMedia(fd).catch(() => null);
       if (!r) toast.error(UPLOAD_FAILED_MESSAGE);

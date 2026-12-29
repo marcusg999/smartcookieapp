@@ -128,7 +128,7 @@ test("sensitive actions require a fresh MFA step-up @local-only", async ({ page 
 
   const target = uniqueEmail("newcook");
   await page.getByLabel("Email").fill(target);
-  await page.getByRole("button", { name: "Invite" }).click();
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm it's you" });
   await expect(dialog).toBeVisible();
 

@@ -167,3 +167,111 @@ test("a large logo (over the old 1 MB limit) uploads: the browser shrinks it fir
   await page.getByLabel("Choose a logo").setInputFiles({ name: "big-logo.png", mimeType: "image/png", buffer: png });
   await expect(page.getByText(/logo (uploaded|saved)/i).first()).toBeVisible({ timeout: 30_000 });
 });
+
+test("a real-size phone photo uploads as a meal photo, the right way up", async ({ page }) => {
+  test.slow();
+  // A 12-megapixel camera JPEG (4032 × 3024, ~6 MB of detail) taken with the
+  // phone held upright: the pixels are landscape and EXIF orientation 6 says
+  // "rotate 90°", which is how iPhones save portrait photos.
+  const sharp = (await import("sharp")).default;
+  const [w, h] = [4032, 3024];
+  const noise = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < noise.length; i++) noise[i] = (i * 2654435761) >>> 24;
+  const photo = await sharp(noise, { raw: { width: w, height: h, channels: 3 } })
+    .jpeg({ quality: 92 })
+    .withMetadata({ orientation: 6 })
+    .toBuffer();
+  expect(photo.length).toBeGreaterThan(4 * 1024 * 1024);
+
+  // A meal still showing the built-in cartoon placeholder, as the sample meals do.
+  // Service role: fixture only.
+  const { data: item } = await admin
+    .from("menu_items")
+    .insert({ name: "E2E Photo Meal", slug: `e2e-photo-${randomUUID().slice(0, 8)}`, base_price_cents: 900 })
+    .select("id")
+    .single();
+  await admin
+    .from("menu_item_images")
+    .insert({ menu_item_id: item!.id, storage_path: "placeholder:mac", alt_text: "Cartoon", is_primary: true });
+  const startedAt = new Date().toISOString();
+  await signInStaff(page, ["owner"]);
+  await page.goto(`/admin/menu/${item!.id}`);
+  await page.getByLabel("Describe the photo (alt text)").fill("Mac and cheese in a blue bowl");
+  await page.getByLabel("Choose photos").setInputFiles({ name: "IMG_4821.JPG", mimeType: "image/jpeg", buffer: photo });
+  await expect(page.getByText(/photo (uploaded|added)/i).first()).toBeVisible({ timeout: 30_000 });
+
+  const { data: img } = await admin
+    .from("menu_item_images")
+    .select("storage_path, is_primary")
+    .eq("menu_item_id", item!.id)
+    .gte("created_at", startedAt)
+    .single();
+  expect(img!.is_primary).toBe(true); // families see her photo, not the cartoon
+  // Service role: fixture read of the stored file to check what families will see.
+  const { data: blob } = await admin.storage.from("menu-images").download(img!.storage_path);
+  const meta = await sharp(Buffer.from(await blob!.arrayBuffer())).metadata();
+  expect(meta.format).toBe("webp");
+  expect(meta.height).toBeGreaterThan(meta.width!); // upright (portrait), not sideways
+  expect(Math.max(meta.width!, meta.height!)).toBeLessThanOrEqual(2000);
+  expect(meta.exif).toBeUndefined(); // no location or camera data
+});
+
+test("an iPhone HEIC photo this browser can't open gets a clear message", async ({ page }) => {
+  test.slow();
+  const { data: item } = await admin.from("menu_items").select("id").eq("slug", "baked-mac-and-cheese").single();
+  await signInStaff(page, ["owner"]);
+  await page.goto(`/admin/menu/${item!.id}`);
+  await page.getByLabel("Describe the photo (alt text)").fill("Mac and cheese");
+  // An HEIC header (Chromium can't decode HEIC; Safari can and converts it).
+  const heic = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic"), Buffer.alloc(4096)]);
+  await page.getByLabel("Choose photos").setInputFiles({ name: "IMG_4822.HEIC", mimeType: "image/heic", buffer: heic });
+  await expect(page.getByText(/iPhone HEIC format/)).toBeVisible();
+  await expect(page.getByText(/File → Export → JPEG/)).toBeVisible();
+});
+
+test("owner creates an invite link for a new staff member, who opens it and is asked to set up two-factor", async ({
+  page,
+  browser,
+}) => {
+  test.slow();
+  const secret = await signInStaff(page, ["owner"]);
+  await page.goto("/admin/staff");
+  await page.waitForTimeout(6_000); // the e2e server's step-up window is 5 s
+
+  const email = uniqueEmail("invite-link");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Role").selectOption("kitchen");
+  await page.getByRole("button", { name: "Create invite link" }).click();
+  const dialog = page.getByRole("dialog", { name: "Confirm it's you" });
+  await dialog.getByLabel("6-digit code").fill(await freshTotp(secret));
+  await dialog.getByRole("button", { name: "Verify", exact: true }).click();
+
+  const panel = page.getByTestId("invite-link");
+  await expect(panel.getByRole("heading", { name: `Invite link for ${email}` })).toBeVisible();
+  const link = await panel.getByLabel("Invite link").inputValue();
+  expect(link).toMatch(/\/auth\/confirm\?token_hash=.+&type=invite&next=%2Fadmin$/);
+
+  // The new person is listed with the kitchen role, and hasn't signed in yet.
+  const row = page.getByRole("listitem").filter({ hasText: email });
+  await expect(row.getByRole("button", { name: "Copy invite link" })).toBeVisible();
+  await expect(row.getByRole("button", { name: "kitchen" })).toHaveAttribute("aria-pressed", "true");
+
+  // They open it in their own browser: signed in, then sent to set up two-factor.
+  const theirs = await browser.newContext();
+  const theirPage = await theirs.newPage();
+  await theirPage.goto(link);
+  await expect(theirPage.getByRole("heading", { name: /two-factor/i })).toBeVisible();
+  // The link works once.
+  const again = await browser.newContext();
+  const againPage = await again.newPage();
+  await againPage.goto(link);
+  await expect(againPage).toHaveURL(/\/sign-in\?error=link/);
+  await theirs.close();
+  await again.close();
+
+  // Now they've signed in, so no more invite links for them.
+  await page.reload();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: email }).getByRole("button", { name: "Copy invite link" }),
+  ).toHaveCount(0);
+});
