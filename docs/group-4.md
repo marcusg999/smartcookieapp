@@ -61,6 +61,15 @@ Families can install Smart Cookie on their phone from the website, with no app s
 - **Hidden** once the app is installed (opened from the home screen), and for 30 days after "Not now" on that device.
 - **Wording** is in Content → Site text → "Install the app (home-screen card)".
 
+## 4i. "Copy invite link" for staff
+
+Staff invites are emailed by Supabase Auth. Until Supabase is connected to real email (Auth → SMTP, see `docs/go-live.md`), Supabase only delivers to members of the Supabase team, so an invited cook or driver never gets the email. Admin → Staff now has:
+
+- **Create invite link** (next to Invite): creates the account with the chosen role and shows a single-use link for the owner to send privately.
+- **Copy invite link** on any staff member who has **never signed in**: a fresh link (the old one may have expired).
+
+Safeguards: owner only, at AAL2, with a fresh authenticator code (same as Invite); never for an email that already has an account (no sign-in links into someone's existing account); the link is shown once and never stored or logged (the audit log records `staff.invite_link_created`, not the link); it is single-use and expires with Supabase's email-link lifetime (`otp_expiry`, 10 minutes in `supabase/config.toml`). Opening it signs the person in and sends them straight to authenticator setup.
+
 ## How to test
 
 - `pnpm db:test`: `group4.test.sql` (school delivered email, email versions, drivers/routes permissions).
@@ -69,6 +78,7 @@ Families can install Smart Cookie on their phone from the website, with no app s
   - `e2e/kitchen.spec.ts`: ingredient PDF; a driver, a stop and the Maps link;
   - `e2e/family.spec.ts`: slow-phone typing;
   - `e2e/offline.spec.ts`: offline viewing, offline page, cache wiped on sign-out;
+  - `e2e/admin.spec.ts`: invite link created, opened once (then refused), and the Copy invite link button goes once they've signed in;
   - `e2e/install.spec.ts`: iPhone steps and "Not now", the one-tap Install button, no card once installed.
 
 ## Known gaps
